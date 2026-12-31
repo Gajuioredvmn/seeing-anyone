@@ -1,0 +1,26 @@
+// 打燈：人先畫在另一張紙上，再刻陰影排線、描暖色邊光、把影子投到牆上
+import {D,TAU,PI,use,mkc,cl} from './ink.js';
+const W=400,P={};
+// 手機跑不動時自動降一級：0 全開、1 不描邊光、2 不打燈
+export const LP={q:0};
+const cv=(k,w,h)=>{let c=P[k];if(!c||c.width!==w||c.height!==h){if(c)c.width=1;c=P[k]=mkc(w,h);c.g=c.getContext('2d')}return c};
+// 刻刀排線：右下越來越密越粗
+const HT=new Map();
+function hatch(w,h,px,cx,cy,r,col){const k=[w,h,px,cx|0,cy|0,r|0,col].join();let c=HT.get(k);if(c)return c;if(HT.size>8){const f=HT.keys().next().value;HT.get(f).width=1;HT.delete(f)}c=mkc(w,h);const g=c.getContext('2d');g.scale(px,px);g.fillStyle=col;const A=-.62,ca=Math.cos(A),sa=Math.sin(A),st=6.2,R=Math.hypot(w,h)/px;
+ for(let i=-R/st|0;i<R/st*2;i++){const o=i*st;let on=0,up=[],dn=[];const flush=()=>{if(up.length>2){g.beginPath();up.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let j=dn.length;j--;)g.lineTo(dn[j][0],dn[j][1]);g.closePath();g.fill()}up=[];dn=[]};
+  for(let s=-R;s<R*2;s+=7){const x=ca*s-sa*o,y=sa*s+ca*o+Math.sin(s*.05+i)*1.1;if(x<-9||y<-9||x>w/px+9||y>h/px+9){flush();continue}const d=((x-cx)*.86+(y-cy)*.52)/r,t=cl((d-.16)*1.35)*(1+.25*Math.sin(i*12.9+s*.21)),wd=t*3.1;if(wd<.35){flush();continue}up.push([x-sa*wd*.5*-1,y-ca*wd*.5]);dn.push([x+sa*wd*.5*-1,y+ca*wd*.5])}flush()}
+ HT.set(k,c);return c}
+// f 畫人；o：h 高、cx cy r 光的中心、sh 影子、rim 邊光色、hat 排線色
+export function lit(px,f,o={}){if(LP.q>=2){f();return}const G=D.g,y0=Math.max(0,Math.floor(o.y0||0)),h=Math.ceil((o.h||400)-y0),w=W*px|0,H=h*px|0;if(y0)o={...o,cy:(o.cy??180)-y0,hy:(o.hy??o.cy??180)-y0};const a=cv('a'+(o.key||''),w,H),b=cv('b'+(o.key||''),w,H),g=a.g,t=b.g;
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,H);g.setTransform(px,0,0,px,0,-y0*px);use(g,f);
+ g.setTransform(1,0,0,1,0,0);relief(a,b,px,o);
+ if(o.sh!==0){t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,w,H);t.drawImage(a,0,0);t.globalCompositeOperation='source-in';t.fillStyle=o.shc||'#2a0a10';t.fillRect(0,0,w,H);t.globalCompositeOperation='source-over';const q=G.globalAlpha;G.globalAlpha=q*(o.sh??.3);G.drawImage(b,o.sx??15,y0+(o.sy??13),W,h);G.globalAlpha=q}
+ G.drawImage(a,0,y0,W,h);if(o.free){a.width=b.width=1;delete P['a'+o.key];delete P['b'+o.key]}}
+export function relief(a,b,px,o={}){const g=a.g,t=b.g,w=a.width,H=a.height,cx=o.cx??200,cy=o.cy??180,r=o.r??90;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=1;
+ let q=g.createLinearGradient((cx-r*.2)*px,(cy-r*.3)*px,(cx+r*1.25)*px,(cy+r*1.15)*px);q.addColorStop(0,'rgba(120,24,30,0)');q.addColorStop(.55,`rgba(120,24,30,${.13*(o.gs??1)})`);q.addColorStop(1,`rgba(96,12,34,${.40*(o.gs??1)})`);g.fillStyle=q;g.fillRect(0,0,w,H);
+ q=g.createRadialGradient((cx-r*.55)*px,(cy-r*.75)*px,4,(cx-r*.55)*px,(cy-r*.75)*px,r*1.5*px);q.addColorStop(0,'rgba(255,214,120,.30)');q.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=q;g.fillRect(0,0,w,H);
+ g.drawImage(hatch(w,H,px,o.hx??cx,o.hy??cy,r,o.hat||'rgba(92,14,26,.44)'),0,0);
+ if(LP.q>=1&&!o.free){g.globalCompositeOperation='source-over';return}const d=(o.rw??2.1)*px;t.setTransform(1,0,0,1,0,0);t.globalAlpha=1;t.globalCompositeOperation='source-over';t.clearRect(0,0,w,H);t.drawImage(a,d*1.05,d*.95);t.globalCompositeOperation='source-out';t.drawImage(a,0,0);t.globalCompositeOperation='source-in';t.fillStyle=o.rim||'#ffcf73';t.fillRect(0,0,w,H);t.globalCompositeOperation='source-over';
+ g.globalAlpha=o.ra??.8;g.drawImage(b,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+export const layer=(k,w,h)=>cv(k,w,h);
+

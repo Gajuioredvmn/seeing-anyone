@@ -1,0 +1,24 @@
+{
+ "name": "有對象了沒？",
+ "short_name": "有對象了沒",
+ "description": "年夜飯上，把親戚的話夾掉一個字，頂回去。",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#d2301d",
+ "theme_color": "#d2301d",
+ "icons": [
+  {
+   "src": "a/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "a/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

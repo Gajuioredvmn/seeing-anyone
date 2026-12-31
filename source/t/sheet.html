@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Carve;src:url(/a/carve.woff2)}@font-face{font-family:CarveB;src:url(/a/carveb.woff2)}@font-face{font-family:Kai;src:url(/a/kai.woff2)}body{margin:0;background:#f6e7c8}</style><canvas id=c></canvas><script type=module>
+import * as I from '../src/ink.js';import {person} from '../src/fig.js';import {EX} from '../src/face.js';import {HANDS,hand} from '../src/hand.js';
+window.I=I;window.person=person;window.EX=EX;window.HANDS=HANDS;window.hand=hand;await Promise.all([document.fonts.load('40px CarveB','有福'),document.fonts.load('40px Carve','有福')]);window.ready=1;
+window.cv=(w,h,s,f)=>{const c=document.getElementById('c');c.width=w*s;c.height=h*s;c.style.width=w+'px';const g=c.getContext('2d');g.scale(s,s);I.D.g=g;I.boil(0);g.fillStyle='#f6e7c8';g.fillRect(0,0,w,h);f(g)};
+</script>
