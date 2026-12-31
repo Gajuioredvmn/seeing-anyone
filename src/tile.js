@@ -1,5 +1,5 @@
 // 字卡：每個人講出來的話，紙不一樣
-import {D,INK,RED,GOLD,TEAL,CREAM,NAVY,PAPER,PI,TAU,shp,cut,box,elp,dot,tx,F1,F2,FK,mkc,use,seedAt,mc,pol,curl,cl,at,fill,clip} from './ink.js';
+import {D,INK,RED,GOLD,TEAL,CREAM,NAVY,PAPER,PI,TAU,shp,cut,box,elp,dot,tx,F1,F2,FK,mkc,use,seedAt,mc,pol,curl,cl,at,fill,clip,puff,vol} from './ink.js';
 const Z=120,PAD=16,cache=new Map();
 export const wid=s=>s.length<2?1:.26+.74*s.length;
 const ST={
@@ -17,11 +17,13 @@ const ST={
  off:{f:F2,bg:'#d9d0bd',ed:'#8f8672',c:'#4a4038',deco(){}},
 };
 ST.all=ST.gu;ST.jie=ST.shen;ST.box={f:F2,bg:'#12233f',ed:'#0a1426',c:'#7fe0d0',deco(w){D.g.setLineDash([12,8]);D.g.strokeStyle='#7fe0d0';D.g.lineWidth=5;D.g.strokeRect(14,14,w-28,Z-28);D.g.setLineDash([])}};
-function make(s,st,v,hi=1){const S=ST[st]||ST.gu,w=Z*wid(s),c=mkc((w+PAD*2)*1.15*hi,(Z+PAD*2+10)*1.15*hi);let q=v*97+s.charCodeAt(0);const r=()=>(q=(q*16807+11)%2147483647)/2147483647;use(c.getContext('2d'),g=>{g.scale(1.15*hi,1.15*hi);g.translate(PAD,PAD);seedAt(v*31+7);const bg=S.alt?S.alt[v%5]:S.bg,ed=S.alt?S.alte[v%5]:S.ed,j=()=>(r()-.5)*5;
+function make(s,st,v,hi=1){const S=ST[st]||ST.gu,w=Z*wid(s),c=mkc((w+PAD*2)*1.15*hi,(Z+PAD*2+18)*1.15*hi);let q=v*97+s.charCodeAt(0);const r=()=>(q=(q*16807+11)%2147483647)/2147483647;use(c.getContext('2d'),g=>{g.scale(1.15*hi,1.15*hi);g.translate(PAD,PAD);seedAt(v*31+7);const bg=S.alt?S.alt[v%5]:S.bg,ed=S.alt?S.alte[v%5]:S.ed,j=()=>(r()-.5)*5;
   const B=[[0+j(),0+j()],[w*.5+j(),j()*.6],[w+j(),0+j()],[w+j()*.6,Z*.5],[w+j(),Z+j()],[w*.5,Z+j()*.6],[0+j(),Z+j()],[j()*.6,Z*.5]];
-  shp(B.map(p=>[p[0],p[1]+8]),ed,5,{pol:1});shp(B,bg,5,{pol:1,in(){S.deco(w,r)}});
-  if(s!=='□'){const z=S.f===FK?98:94;for(let i=0;i<s.length;i++){const x=s.length<2?w/2:w*(i+.5+.13/s.length)/(s.length+.2);tx(s[i],x,Z/2+2,z*(s.length>1?.94:1),{f:S.f,c:S.c})}}});c._w=w;c._h=hi;return c}
+  const sd=B.map(p=>[p[0],p[1]+15]);shp(sd,mc(ed,'#1a0508',.35),5,{pol:1,in(){fill(B.map(p=>[p[0],p[1]+10]),ed);for(let i=0;i<w/16;i++)cut([[i*16+j(),Z+2],[i*16+3+j(),Z+17]],1.8,mc(ed,'#1a0508',.5),.4,.2);cut([[2,Z+5],[w*.5,Z+6],[w-2,Z+5]],2.4,mc(ed,'#fff0c8',.5),.2,.2)}});
+  shp(B,bg,5,{pol:1,in(){S.deco(w,r);vol(2,()=>{const g=D.g,q=g.createLinearGradient(0,0,w*.5+Z*.3,Z*1.1);q.addColorStop(0,'rgba(255,250,225,.42)');q.addColorStop(.42,'rgba(255,250,225,0)');q.addColorStop(1,'rgba(70,6,30,.26)');g.fillStyle=q;g.fillRect(-9,-9,w+18,Z+18)});cut([[4,5],[w*.5,3.4],[w-6,5]],4.4,'#fff8e0b0',.2,.2);cut([[4.6,6],[3.6,Z*.5],[5,Z-8]],3.6,'#fff8e080',.2,.3);cut([[w-4,8],[w-3.4,Z*.5],[w-4,Z-4]],4.4,'#4a081e48',.3,.2);cut([[7,Z-3.6],[w*.5,Z-3],[w-4,Z-4]],4.4,'#4a081e50',.2,.2)}});
+  if(s!=='□'){const z=S.f===FK?98:94;for(let i=0;i<s.length;i++){const x=s.length<2?w/2:w*(i+.5+.13/s.length)/(s.length+.2);const k=z*(s.length>1?.94:1),lt=/^#[f-f][0-9a-f]/i.test(S.c);tx(s[i],x+1.9,Z/2+4.4,k,{f:S.f,c:lt?'#00000066':'#ffffff70'});tx(s[i],x-.9,Z/2+.9,k,{f:S.f,c:lt?'#ffffff40':'#00000038'});tx(s[i],x,Z/2+2,k,{f:S.f,c:S.c})}}});c._w=w;c._h=hi;return c}
 export function face(s,st,v=0,hi=1){const k=st+'|'+s+'|'+(v%5)+(hi>1?'H':'');let c=cache.get(k);if(!c){if(cache.size>220)cache.clear();c=make(s,st,v%5,hi);cache.set(k,c)}return c}
+let S_=null;const SH=()=>{if(S_)return S_;S_=mkc(64,64);const g=S_.getContext('2d');for(let i=0;i<9;i++){const k=i*1.7;g.fillStyle=`rgba(18,2,8,${.05+.02*i})`;g.beginPath();g.moveTo(3+k+5,3+k);g.lineTo(61-k-5,3+k);g.quadraticCurveTo(61-k,3+k,61-k,8+k);g.lineTo(61-k,56-k);g.quadraticCurveTo(61-k,61-k,56-k,61-k);g.lineTo(8+k,61-k);g.quadraticCurveTo(3+k,61-k,3+k,56-k);g.lineTo(3+k,8+k);g.quadraticCurveTo(3+k,3+k,8+k,3+k);g.fill()}return S_};
 export const clearTiles=()=>cache.clear();
 // 畫一張：x,y 中心，z 高
-export function tile(s,st,x,y,z,o={}){const c=face(s,s==='□'?'box':st,o.v||0,z>130?3:1),k=z/Z,g=D.g;g.save();g.translate(x,y);if(o.r)g.rotate(o.r);if(o.sx)g.scale(o.sx,o.sy||1);if(o.sh!==0){g.globalAlpha*=.3;g.fillStyle='#000';const w=c._w*k;g.beginPath();g.ellipse((o.lift||0)*.3+3,z*.5+7+(o.lift||0),w*.5,z*.16,0,0,TAU);g.fill();g.globalAlpha/=.3}g.drawImage(c,(-c._w/2-PAD)*k,(-Z/2-PAD)*k,c.width/1.15/c._h*k,c.height/1.15/c._h*k);g.restore()}
+export function tile(s,st,x,y,z,o={}){const c=face(s,s==='□'?'box':st,o.v||0,z>130?3:1),k=z/Z,g=D.g;g.save();g.translate(x,y);if(o.r)g.rotate(o.r);if(o.sx)g.scale(o.sx,o.sy||1);if(o.sh!==0){const w=c._w*k,l=o.lift||0,G=SH();g.globalAlpha*=.62;g.drawImage(G,-w*.5-z*.10+l*.5+z*.07,-z*.34+l*1.3+z*.16,w+z*.24,z*1.12);g.globalAlpha/=.62}g.drawImage(c,(-c._w/2-PAD)*k,(-Z/2-PAD)*k,c.width/1.15/c._h*k,c.height/1.15/c._h*k);g.restore()}

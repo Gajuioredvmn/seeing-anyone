@@ -1,5 +1,5 @@
 // 臉：每個人自己的臉型、頭髮、眼鼻；轉頭用球面位移，表情全是連續數字
-import {D,INK,PAPER,RED,GOLD,TEAL,CREAM,PI,TAU,cl,mix,sm,mc,at,alpha,shp,smp,path,clip,cut,hat,curl,elp,dot,box,rim,fill,tx,F2,pol} from './ink.js';
+import {D,INK,PAPER,RED,GOLD,TEAL,CREAM,PI,TAU,cl,mix,sm,mc,at,alpha,shp,smp,path,clip,cut,hat,curl,elp,dot,box,rim,fill,tx,F2,pol,puff,blob,lightAt} from './ink.js';
 export const E0={el:1,er:1,lx:0,ly:0,br:0,ba:0,mo:0,mw:1,mc:0,te:0,bl:.8,sw:0,tr:0,pu:0,hp:0,ya:0,pi:0,ti:0,sx:1,sy:1,to:0,dz:0,red:0,sh:0,hb:0,sk:0,nw:0,pk:0,wv:0,gl:0,jd:0,ps:1,st:0,lb:0,lw:0,td:0};
 export const EX=o=>({...E0,...o});
 export function toward(e,t,dt,k=13){const q=1-Math.exp(-dt*k);for(const i in E0)e[i]+=((t[i]??E0[i])-e[i])*q}
@@ -43,9 +43,9 @@ function eye(L,s,o,e,id){const[ex,ey,w0,h0]=L.eye,l=loc(s*ex,ey),op=cl(o,0,1.45)
  if(L.shade&&op<1.25)shp([T(-w*1.05,-1),T(-w*.5,-h0*1.05-4),T(w*.3,-h0*1.15-6),T(w*1.25,-h0*.5-8),T(w*1.1,1),T(0,-h*.5)],L.shade,0);
  if(op<.14||e.hp>.6){const u=e.hp>.3||e.mc>.45?-1:1;cut([T(-w,u<0?4:0),T(-w*.4,u<0?-7:6),T(w*.4,u<0?-7:6),T(w,u<0?4:0)],6.2,INK,.35,.2);if(L.lash)cut([T(s*w*.9,2),T(s*w*1.45,u<0?-1:-3)],4,INK,.9,0);return}
  const q=smp([T(-w,h*.12),T(-w*.55,-h*.82),T(w*.05,-h),T(w*.62,-h*.78),T(w,h*.1),T(w*.55,h*.7),T(0,h*.84),T(-w*.58,h*.66)],1,5);
- fill(q,CREAM);clip(q,()=>{const r=(op>1.18?.42:.66)*Math.min(w0,14)*(1-e.dz*.3)*(L.big?1.05:1)*e.ps,p=T(e.lx*w*.52,e.ly*h*.42+(op<.7?h*.1:0));dot(p[0],p[1],r,r*1.06,INK);if(e.dz<.5)dot(p[0]-r*.34,p[1]-r*.4,r*.3,r*.34,CREAM);if(e.dz>.5)curl(p[0],p[1],w*.9,s,2.4,INK,0,2);if(e.st>.4){const q_=[];for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,k=(i%2?.46:1.12)*Math.min(w,h)*.92*e.st;q_.push([p[0]+Math.cos(a)*k,p[1]+Math.sin(a)*k])}fill(q_,GOLD);rim(q_,2)}
+ fill(q,CREAM);clip(q,()=>{if(D.v){const c=T(0,0);const G=D.g.createRadialGradient(c[0]-w*.25,c[1]-h*.3,w*.2,c[0],c[1],w*1.15);G.addColorStop(0,'rgba(255,255,255,.5)');G.addColorStop(.55,'rgba(120,60,70,.0)');G.addColorStop(1,'rgba(96,30,50,.42)');D.g.fillStyle=G;D.g.fillRect(c[0]-w*2,c[1]-h*2,w*4,h*4)}const r=(op>1.18?.42:.66)*Math.min(w0,14)*(1-e.dz*.3)*(L.big?1.05:1)*e.ps,p=T(e.lx*w*.52,e.ly*h*.42+(op<.7?h*.1:0));dot(p[0],p[1],r,r*1.06,INK);if(e.dz<.5)dot(p[0]-r*.34,p[1]-r*.4,r*.3,r*.34,CREAM);if(e.dz>.5)curl(p[0],p[1],w*.9,s,2.4,INK,0,2);if(e.st>.4){const q_=[];for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,k=(i%2?.46:1.12)*Math.min(w,h)*.92*e.st;q_.push([p[0]+Math.cos(a)*k,p[1]+Math.sin(a)*k])}fill(q_,GOLD);rim(q_,2)}
   // 上眼皮的影子
-  const a=T(-w-2,-h),b=T(w+2,-h);D.g.fillStyle='#00000022';D.g.beginPath();D.g.moveTo(a[0],a[1]-9);D.g.lineTo(b[0],b[1]-9);D.g.lineTo(b[0],b[1]+h*.42);D.g.lineTo(a[0],a[1]+h*.42);D.g.fill();if(e.lw>.05){const k=h*(.86-e.lw*.95);fill([T(-w-4,k+3),T(0,k-3),T(w+4,k+3),T(w+6,h+12),T(-w-6,h+12)],mc(L.sk,'#e0452f',e.red*.5));cut([T(-w*.95,k+3),T(0,k-3),T(w*.95,k+3)],3.4,INK,.2,.2)}});
+  const a=T(-w-2,-h),b=T(w+2,-h);D.g.fillStyle=D.v?'#3a081e50':'#00000022';D.g.beginPath();D.g.moveTo(a[0],a[1]-9);D.g.lineTo(b[0],b[1]-9);D.g.lineTo(b[0],b[1]+h*.42);D.g.lineTo(a[0],a[1]+h*.42);D.g.fill();if(e.lw>.05){const k=h*(.86-e.lw*.95);fill([T(-w-4,k+3),T(0,k-3),T(w+4,k+3),T(w+6,h+12),T(-w-6,h+12)],mc(L.sk,'#e0452f',e.red*.5));cut([T(-w*.95,k+3),T(0,k-3),T(w*.95,k+3)],3.4,INK,.2,.2)}});
  if(e.td>.05){const q=T(s*w*.95,h*.5),k=e.td;shp([[q[0],q[1]-9*k],[q[0]+7*k,q[1]+4*k],[q[0],q[1]+10*k],[q[0]-7*k,q[1]+4*k]],'#a8dbe8',2.4)}
  cut([T(-w*1.08,h*.2),T(-w*.6,-h*.86),T(w*.05,-h*1.04),T(w*.66,-h*.8),T(w*1.1,h*.16)],op<.8?7.4:5.6,INK,.4,.3);cut([T(-w*.7,h*.7),T(0,h*.9),T(w*.7,h*.72)],2.5,INK,0,0);
  if(op<.95&&!L.shade)crease();
@@ -71,7 +71,7 @@ function mouth(L,e){const y0=L.sunk?50:54,l0=loc(e.sk*5,y0-e.nw*3,4),W0=L.mw*e.m
   if(L.sunk)for(let i=-2;i<3;i++)cut([l(i*8,-9),l(i*6,-3)],2,mc(L.sk,INK,.6),0,.4);return}
  const h=7+O*38,q=smp([l(-w,-c*.9),l(-w*.5,-5-O*5+c*.15),l(0,-4-O*4+c*.3),l(w*.5,-5-O*5+c*.15),l(w,-c*.9),l(w*.86,h*.55),l(w*.42,h*.96),l(0,h),l(-w*.42,h*.96),l(-w*.86,h*.55)],1,6);
  if(L.lip){const Q=smp([l(-w-5,-c*.9),l(-w*.5,-12-O*5+c*.15),l(-w*.12,-9-O*4+c*.3),l(w*.12,-9-O*4+c*.3),l(w*.5,-12-O*5+c*.15),l(w+5,-c*.9),l(w*.94,h*.62),l(w*.45,h+8),l(-w*.45,h+8),l(-w*.94,h*.62)],1,6);fill(Q,L.lip,.8,.6);rim(Q,2.6)}
- fill(q,'#5b0f1a');clip(q,()=>{const t=l(0,h+5+e.to*-6);dot(t[0],t[1],w*.72,h*.5,'#e0614f');cut([l(0,h*.62),l(0,h)],2.4,'#a83232',.2,.8);
+ fill(q,'#5b0f1a');clip(q,()=>{const t=l(0,h+5+e.to*-6);dot(t[0],t[1],w*.72,h*.5,'#e0614f');if(D.v){blob(t[0]-w*.16,t[1]-h*.2,w*.42,h*.2,'rgba(255,214,190,.55)');const u=l(0,-4);blob(u[0],u[1]+h*.36,w*1.1,h*.36,'rgba(30,0,10,.62)')}cut([l(0,h*.62),l(0,h)],2.4,'#a83232',.2,.8);
   if(!L.sunk){const u=Math.min(11,h*.36);const T=[l(-w*1.1,-20),l(w*1.1,-20),l(w*.9,u-7+c*.2),l(0,u-2+c*.35),l(-w*.9,u-7+c*.2)];fill(T,CREAM);if(e.te>.4){fill([l(-w,h*.62),l(w,h*.62),l(w,h+20),l(-w,h+20)],CREAM);for(let i=-3;i<4;i++)cut([l(i*w*.26,-16),l(i*w*.26,h+8)],2,INK,.8,.8);cut([l(-w,h*.42),l(0,h*.46),l(w,h*.42)],3)}if(L.gap)fill([l(2,-20),l(11,-20),l(10,u+1),l(3,u+1)],'#5b0f1a')}else{const g=l(8,-6);shp(box(g[0],g[1],8,11),GOLD,2,{pol:1})}});
  rim(q,L.lip?2.4:4.6);if(e.mc>.2)for(const s of[-1,1])cut([l(s*(w+3),-c-8),l(s*(w+9),-c),l(s*(w+5),-c+9)],2.8,INK,0,0)}
 function wrinkles(L,e,id){const d=mc(L.sk,INK,.62);if(L.old>1||id==='san')for(let i=0;i<(L.old>2?3:2);i++)cut([m(-30+i*4,-62-i*10),m(-10,-66-i*10-e.br*3),m(10,-63-i*10-e.br*3),m(30-i*4,-65-i*10)],2.3,d,0,0);if(L.old)for(const s of[-1,1]){cut([m(s*19,26,6),m(s*30,38),m(s*(33+e.mc*3),52-e.mc*3)],2.6,d,.3,0);if(L.old>2)cut([m(s*46,24),m(s*56,36),m(s*54,52)],2.4,d,0,0)}if(e.ba>.5)for(const s of[-1,1])cut([m(s*5,-36),m(s*3.5,-26)],3,INK,.2,.2);if(e.nw>.25)for(const s of[-1,1])for(let i=0;i<2;i++)cut([m(s*(5+i*2),-10+i*8,10),m(s*(15+i*3),-15+i*8,8)],3*e.nw,INK,.2,.6);if(e.br>.75&&!L.old)for(let i=0;i<2;i++)cut([m(-26+i*5,-64-i*8),m(0,-68-i*8),m(26-i*5,-64-i*8)],2.4*Math.min(1,(e.br-.7)*4),d,.1,.1)}
@@ -114,16 +114,27 @@ const FRONT={
  gong(L,e){for(const s of[-1,1]){shp([m(s*76,22),m(s*88,-6,-28),m(s*84,-42,-28),m(s*70,-58,-14),m(s*66,-30,-6)],L.hd,3.4);cut([m(s*46,-34,4),m(s*60,-20),m(s*62,2)],6,CREAM,.8,.2)}for(const s of[-1,1])shp([m(0,36,14),m(s*16,34,12),m(s*32,44,6),m(s*36,64,0),m(s*20,52,8),m(0,46,12)],L.hd,2.6);shp([m(-20,84,4),m(-14,110,4),m(0,132,4),m(14,110,4),m(20,84,4),m(0,90,8)],L.hd,2.8);cut([m(-6,94,6),m(-2,118,6)],2.2,'#a9a49c');cut([m(7,94,6),m(4,116,6)],2.2,'#a9a49c');cut([m(-24,-82),m(-4,-88),m(18,-84)],4,CREAM,0,0)},
  wang(L,e){shp([m(-82,30,-20),m(-92,-24,-26),m(-74,-80,-22),m(-20,-110,-20),m(40,-108,-20),m(82,-70,-22),m(92,-24,-26),m(82,30,-20),m(72,-20,-4),m(44,-52),m(0,-62),m(-44,-46),m(-70,-14,-4)],L.hd,4);for(let i=0;i<4;i++)cut([m(-30+i*16,-92,-10),m(-40+i*22,-70,-8),m(-56+i*30,-40,-6)],2.4,L.hl,0,0)},
 };
+// 臉的起伏：額頭、眼窩、顴骨、人中、下唇、下巴。光固定從左上來，轉頭的時候亮暗會跟著換位置
+const form=(L,e,id,sk)=>{const S='rgba(158,46,36,',N='rgba(96,20,40,',H='rgba(255,248,220,',P=(x,y,z=0)=>m(x,y,z),B=(x,y,a,b,c,r=0,z=0)=>{const p=P(x,y,z);blob(p[0],p[1],a*Math.max(.45,1-Math.abs(x/150)*Math.abs(Y.ya)),b,c,r)};
+ const yt=id==='duo'?-34:id==='san'?-36:-56;B(8,yt-12,100,24,N+'.40)');// 頭髮、帽沿落在額頭上
+ B(-24,yt+26,40,22,H+'.50)',-.12);
+ for(const s of[-1,1]){const x=s*L.eye[0],y=L.eye[1];B(x-s*L.eye[2]*.7,y-L.eye[3]*.7-2,13,10,S+'.34)');B(x+3,y+L.eye[3]+7,L.eye[2]*.9,6,S+'.20)')}
+ B(-50,24,27,17,H+'.56)',-.35);B(42,23,17,11,H+'.30)',.3);// 顴骨
+ B(66,44,30,42,S+'.34)',.3);B(-74,58,16,34,S+'.16)',-.3);// 兩頰往後收
+ {const o=e.mo*26+e.jd*20;B(3,74+o,17,5.5,S+'.40)');B(-7,84+o*1.05,20,9,H+'.44)');B(22,94+o,50,14,S+'.44)')}
+ // 鼻子：鼻梁亮、側面暗、影子落在右下
+ const z=L.nose==='k'?.5:L.nose==='s'?.74:1;B(-4,-2,6*z,24*z,H+'.54)',.05,12);B(12*z,11,10*z,20*z,S+'.46)',-.2,8);B(15*z,30,22*z,8*z,S+'.40)',.2,4);const t=P(-3*z,17,17);blob(t[0],t[1],8*z,6.4*z,H+'.74)')};
 const EAR={shen:0,ma:0,duo:0,wang:0,gu:.9,bo:1.25,ba:1.1,gong:1.4,po:1.2};
 export function head(id,x,y,R,e,o={}){const L=LK[id];Y=e;m=proj(e);const sk=mc(L.sk,'#e0452f',e.red*.55),dk=mc(sk,'#8a3b28',.34);
  at(x+(e.sh>.04?(Math.random()-.5)*e.sh*7:0),y,e.ti,[R/100*e.sx,R/100*e.sy],()=>{
   if(!o.noback&&BACK[id])BACK[id](L,e);
   const ek=EAR[id]??1;if(ek)for(const s of[-1,1]){const fx=FACE[id].reduce((a,p)=>Math.max(a,p[1]>-30&&p[1]<30?p[0]:0),0),q=flat([[s*(fx-3),-14*ek],[s*(fx+13*ek),-20*ek],[s*(fx+17*ek),2],[s*(fx+9*ek),20*ek],[s*(fx-4),18*ek]],-20*s*0-14);shp(q,s>0?dk:sk,3.6);cut(q.slice(1,4).map((p,i)=>[p[0]-s*6,p[1]+(i-1)*-3]),2.4,INK,.2,.2);if(id==='gu'){const a=q[3];shp(elp(a[0]+e.hb*4,a[1]+9,8,8,0,8),GOLD,2.6);shp(elp(a[0]+e.hb*8,a[1]+25,10,11,0,8),GOLD,2.6);dot(a[0]+e.hb*8-3,a[1]+22,2.4,2.4,CREAM)}}
   const fp=mir(FACE[id]).map(p=>[p[0],p[1]>0?p[1]*(1+e.mo*.09+e.jd*.24)+(p[1]>50?e.mo*6+e.jd*10:0):p[1]]),q=smp(flat(fp,6),1,9);
-  fill(q,sk,1,.8);clip(q,()=>{
+  fill(q,sk,1,.8);if(D.v)puff(q,.66,1);clip(q,()=>{
    // 臉側的刻刀陰影
-   const w=78-Y.ya*26,B=[[w-18,-120],[w-6,-60],[w-14,0],[w-8,44],[w-40,84],[w-90,104],[w-60,140],[150,140],[150,-120]];fill(smp(B,0,12),dk);for(let i=0;i<9;i++){const yy=-66+i*17,xx=(i<6?w-10:w-10-(i-5)*17);cut([[xx+8,yy],[xx-15-(i%2)*7,yy+4]],4.4,dk,1,0)}
-   hat(w+8,-40,6,0,15,20,PI*.93,2,INK,.1);
+   const w=78-Y.ya*26,B=[[w-18,-120],[w-6,-60],[w-14,0],[w-8,44],[w-40,84],[w-90,104],[w-60,140],[150,140],[150,-120]];alpha(D.v?.5:1,()=>fill(smp(B,0,12),dk));for(let i=0;i<9;i++){const yy=-66+i*17,xx=(i<6?w-10:w-10-(i-5)*17);cut([[xx+8,yy],[xx-15-(i%2)*7,yy+4]],4.4,dk,1,0)}
+   if(!D.v)hat(w+8,-40,6,0,15,20,PI*.93,2,INK,.1);
+   if(D.v)form(L,e,id,sk);
    if(L.stub){alpha(.32,()=>fill(smp([m(-86,22),m(-40,34),m(0,30),m(40,34),m(86,22),m(70,110),m(-70,110)],1,12),'#4a4348'))}
    alpha(cl(e.bl)*.9,()=>{for(const s of[-1,1]){const p=m(s*(id==='shen'?44:52),id==='duo'?36:28),r=id==='duo'?19:id==='shen'?13:16;dot(p[0],p[1],r*.94,r,mc('#e8745c','#d62c20',e.red));for(let i=0;i<3;i++)cut([[p[0]-9+i*7,p[1]+7],[p[0]-5+i*7,p[1]-7]],2,mc(sk,'#ffffff',.4),.3,.3)}});
    if(e.gl>.04){const g=D.g,q=g.createLinearGradient(0,-100,0,34);q.addColorStop(0,`rgba(30,20,62,${.78*e.gl})`);q.addColorStop(.7,`rgba(30,20,62,${.42*e.gl})`);q.addColorStop(1,'rgba(30,20,62,0)');g.fillStyle=q;g.fillRect(-120,-130,240,170);for(let i=0;i<9;i++)cut([m(-52+i*13,-70),m(-52+i*13,-34+(i*7%4)*7)],3*e.gl,'#1a1236',.1,.9)}});

@@ -13,7 +13,7 @@ export function rig(r,o={}){const S=o.S||118,A=o.amp??1,U=7,out={a:[],sh:[cl(-r[
  for(const i of[0,1]){const b=i*9,s=i?1:-1,ex=r[b],ey=r[b+1],ez=r[b+2],wx=r[b+3]*A,wy=r[b+4],wz=r[b+5],fx=r[b+6],fy=r[b+7],fz=r[b+8];const wl=cl((-10-wy)/34),low=sm(wl);
   let y=wy>-12?140-wy*U*(wy>0?.82:1):224+(o.rest??74)*(1-Math.exp((wy+12)/15)),x=s*(S-15)+wx*U*mix(1,.3,low)-s*low*34;x=soft(x,140,o.xm||188,90);
   const Ey=140-ey*U,Ex=soft(s*(S-15)+ex*U,165,214,70),on=y>TB+4;
-  out.a.push({x,y,ex:on?mix(Ex,s*(S+26),low):Ex,ey:on?Math.min(Ey,244):Math.min(Ey,252),z:cl(1+wz/60*.2,.92,1.22),dir:Math.hypot(fx,fy)>9?Math.atan2(fx,fy)*1:null,fl:Math.hypot(fx,fy)/30,h:wy,on,low})}
+  out.a.push({x,y,ex:on?mix(Ex,s*(S+26),low):Ex,ey:on?Math.min(Ey,244):Math.min(Ey,252),z:cl(1+wz/60*.36,.9,1.42),dir:Math.hypot(fx,fy)>9?Math.atan2(fx,fy)*1:null,fl:Math.hypot(fx,fy)/30,h:wy,on,low})}
  out.lean=cl(r[20]*.022,-.4,.4);out.lz=cl(r[21]/30,-1,1);out.tw=cl(r[22]/30*.5,-.35,.35);out.hy=cl(r[23]/30*.62,-.52,.52);out.hp=cl(r[24]/30*(o.pitch??.55),-.42,.5);out.hr=cl(r[25]/30*.7,-.34,.34);return out}
 export const clip=(n,t,o)=>rig(raw(n,t),o);
 // 兩隻手直接指定位置（拿東西、碰東西）；手肘自動擺在身側

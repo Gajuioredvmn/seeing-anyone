@@ -2,7 +2,7 @@
 import {D,INK,RED,GOLD,CREAM,PI,TAU,shp,cut,box,elp,dot,tx,F1,mc,curl,at,fill,hat,mix,cl,alpha} from './ink.js';
 const sha=(x,y,a,b,k=.34)=>{const g=D.g,q=g.createRadialGradient(0,0,a*.4,0,0,a);g.save();g.translate(x,y);g.scale(1,b/a);q.addColorStop(0,`rgba(20,4,4,${k})`);q.addColorStop(.7,`rgba(20,4,4,${k*.8})`);q.addColorStop(1,'rgba(20,4,4,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,a,0,TAU);g.fill();g.restore()};
 // 青花盤：r 寬，扁度 .46
-const dish=(r,c=CREAM,bl='#2f5fa0')=>{sha(6,10,r*1.2,r*.56);shp(elp(0,5,r*.92,r*.4,0,16),mc(c,'#7a5a44',.45),3);shp(elp(0,0,r,r*.46,0,20),c,3.6);for(let i=0;i<16;i++){const a=i/16*TAU;curl(Math.cos(a)*r*.87,Math.sin(a)*r*.4,r*.07,i%2?1:-1,1.9,bl,a,1.1)}shp(elp(0,1,r*.74,r*.32,0,16),mc(c,'#c9a878',.3),1.6,{c:bl});};
+const dish=(r,c=CREAM,bl='#2f5fa0')=>{sha(6,10,r*1.2,r*.56);shp(elp(0,5,r*.92,r*.4,0,16),mc(c,'#7a5a44',.45),3);shp(elp(0,0,r,r*.46,0,20),c,3.6);for(let i=0;i<16;i++){const a=i/16*TAU;curl(Math.cos(a)*r*.87,Math.sin(a)*r*.4,r*.07,i%2?1:-1,1.9,bl,a,1.1)}shp(elp(0,1,r*.74,r*.32,0,16),mc(c,'#c9a878',.3),1.6,{c:bl,v:-.9});};
 const gl=(x,y,w,r=0)=>at(x,y,r,1,()=>cut([[-w/2,0],[0,-w*.12],[w/2,0]],w*.17,'#fff3d0',.1,.1));
 const leafy=(x,y,s,r,c='#4f9a4a')=>at(x,y,r,s,()=>{shp([[0,0],[10,-8],[24,-3],[30,0],[24,4],[10,8]],c,2.2);cut([[3,0],[25,0]],1.8,'#a9cf6a',.3,.1)});
 export const FOOD={

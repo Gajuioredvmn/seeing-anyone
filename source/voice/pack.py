@@ -1,10 +1,14 @@
 # 挑最好的一次、修頭尾、統一音量、嘴型；依關卡合成 mp3
-import sys,json,os,subprocess,re,numpy as np,soundfile as sf; sys.path.insert(0,'/home/claude/g/voice'); import vt
+import sys,json,os,subprocess,re,numpy as np,soundfile as sf; sys.path.insert(0,'/home/claude/g/voice'); import vt,align,loud
 from collections import defaultdict
 O='/home/claude/vo/out/'; J=json.load(open(O+'log.json')); W=defaultdict(list); V={}; miss=[]; bad=[]; SR=32000
 ME={'gu_l0m0','gu_l0r0'}
 def grp(x):
     i,w=x['id'],x['who']
+    m=re.search(r'\.(?:s|h)_(\w+)\.',i)
+    if m: return m.group(1)
+    if i.startswith('me.toast'): return 'bo'
+    if re.match(r'(gu|bo|shen|duo|po|san)\.help',i): return 'all'
     if i in ME or i.startswith('me.'): return 'me'
     if i.startswith('x_') or re.match(r'(op|gu|bo|shen|duo|po|san|all|ma|ba|end)\d?\.\d',i): return 'st'
     m=re.match(r'(gu|bo|shen|duo|po|san|all)_',i)
@@ -37,9 +41,9 @@ for w,L in W.items():
         if n>4 and r<lo: at=min(1.2,lo/r)
         if r>7.4 and n>3: at=max(.86,7.4/r)
         sf.write('/tmp/pk.wav',y,sr); out=subprocess.run(f'ffmpeg -v error -i /tmp/pk.wav -af "highpass=f=70,atempo={at:.3f}" -ar {SR} -ac 1 -f f32le -',shell=True,capture_output=True).stdout; y=np.frombuffer(out,'f4').copy()
-        h=int(SR*.02); e=np.array([np.sqrt((y[i:i+h]**2).mean()) for i in range(0,max(1,len(y)-h),h)]); act=e[e>e.max()*.18]; g=(.11 if re.search('小聲|輕聲|氣音',x['tone']) else .14)/(np.sqrt((act**2).mean())+1e-6); y=y*g; y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.28*np.tanh((np.abs(y)-.7)/.28)),y)
+        y=loud.voc(y,SR,x['who'],bool(re.search('小聲|輕聲|氣音|悄悄',x['tone'])))
         k=min(200,len(y)//4); y[:k]*=np.linspace(0,1,k); y[-k*4:]*=np.linspace(1,0,k*4)
-        hh=SR//30; E=[np.sqrt((y[i:i+hh]**2).mean()) for i in range(0,len(y),hh)]; q=''.join(chr(48+int(min(9,v/.24*9+.4))) for v in E)
-        V[x['id']]=dict(w=x['who'],f=w,s=round(p/SR,3),d=round(len(y)/SR,3),e=q); gap=np.zeros(int(SR*.12),'f4'); Y+=[y,gap]; p+=len(y)+len(gap)
+        hh=SR//30; E=[np.sqrt((y[i:i+hh]**2).mean()) for i in range(0,len(y),hh)]; pk=np.percentile(E,92)+1e-6; q=''.join(chr(48+int(min(9,v/pk*8+.3))) for v in E)
+        V[x['id']]=dict(w=x['who'],f=w,s=round(p/SR,3),d=round(len(y)/SR,3),e=q,c=align.onsets(y,SR,x['text'])); gap=np.zeros(int(SR*.12),'f4'); Y+=[y,gap]; p+=len(y)+len(gap)
     Y=np.concatenate(Y); sf.write('/tmp/pk2.wav',Y,SR); f=f'/home/claude/g/a/v_{w}.mp3'; subprocess.run(f'ffmpeg -v error -y -i /tmp/pk2.wav -ac 1 -b:a 56k {f}',shell=True); tot+=os.path.getsize(f); print(w,len(L),'句',round(len(Y)/SR),'秒',os.path.getsize(f)//1000,'KB')
 json.dump(V,open('/home/claude/g/a/voice.json','w'),separators=(',',':')); print('缺',len(miss),'總',tot//1000,'KB'); print('可疑',len(bad)); [print(' ',*b) for b in bad]

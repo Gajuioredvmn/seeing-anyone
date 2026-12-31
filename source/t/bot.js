@@ -18,7 +18,7 @@ window.mkbot=(B,sk)=>{const L=B.L;let plan=null,cd=0;const J=s=>gs()*s,R=()=>(.9
    const ph=B.photos&&B.photos.filter(c=>!c.go);if(ph&&ph.length&&A){const c=ph[ph.length-1];drag([c.x,c.y],[c.x+60,c.y-10]);cd=.16+.14*(1-sk);return}
    if(plan.w){plan.w=0;const t=S.tk.filter(t=>!t.g&&t.on&&!t.mk);const q=t[Math.random()*t.length|0];if(q&&q.s!=='□'&&!S.o.scroll)tap(B.tx_(S,q),B.ty_(S,q));cd=R();return}
    const d=B.best_(S);if(!d){cd=.3;return}
-   if(S.tk.some(t=>!t.on)&&!S.o.scroll)return;
+   if(S.tk.some(t=>!t.on))return;
    if(d.k==='pick'){const t=S.tk.find(t=>d.rm.includes(t.i)&&!t.g);if(t)tap(t.x,t.y);cd=.16+.2*(1-sk)}
    else if(d.k==='cut'){const t=S.tk.find(t=>t.i===d.gaps[0]),x=B.tx_(S,t)+(t.s.length>1?.26+.74*t.s.length:1)*S.z/2,y=B.ty_(S,t);if(S.o.scroll&&(x>340-J(20)||x<30))return;drag([x+2+J(6*(1.3-sk)),y-S.z],[x-2+J(6*(1.3-sk)),y+S.z]);cd=.4}
    else if(d.k==='swap'){const a=S.tk.find(t=>t.i===d.i),b=S.tk.find(t=>t.i===d.n);drag([a.x,a.y],[b.x,b.y]);cd=.5}
@@ -30,6 +30,12 @@ window.mkbot=(B,sk)=>{const L=B.L;let plan=null,cd=0;const J=s=>gs()*s,R=()=>(.9
 window.bot=(k,sk,o={})=>{const {Battle}=T_,L=T_.BL;T_.A.SIM=true;let res=null;const B=new Battle(k,L,{px:.3,mode:o.mode||'story',teach:0,ez:o.ez||0,spd:o.spd||1,heat:o.heat||1,done:w=>{res=w}});B.run(o.flow?o.flow(B):B.story());const f=mkbot(B,sk);let n=0;const N=60*600;while(res===null&&n++<N){B.step(1/60);f()}
  return{w:res,t:B.t|0,me:B.me,gods:B.gods,best:B.best,q:B.stat.q,ok:B.stat.ok,wr:B.stat.wrong,miss:B.miss,to:n>=N,early:B.stat.early,ch:CHx(k,B),rude:B.stat.rude||0,brk:B.stat.brk||0,pi:B.stat.pi||0,tug:B.stat.tug||0,en:B.stat.en||0,hp:B.hp|0,st:B.st}};
 window.actBot=(B,A,sk,tap,drag)=>{const L=B.L,e=.03+.10*(1-sk);
+ if(A.heart){const i=Math.random()<.5?0:1,y=A.ys()[i];tap(200,y);return .5}
+ if(A.toast){const v=A.v,G=v.G,m=A.b_||(A.b_={ph:-1,want:.5+.42*sk+gs()*.08,rude:Math.random()<.22*(1-sk),fast:sk<.4&&Math.random()<.4});const go=(x,y)=>{const p=B.ptr,ox=p.x,oy=p.y;B.move(x,y,ox,oy)};if(m.ph!==v.ph){m.ph=v.ph;if(v.ph===1&&!m.up)B.down(G.x,G.y);if(v.ph===3){B.down(200,L.H-L.BOT-120);m.y=L.H-L.BOT-120}if(v.ph===5){B.down(200,L.PY+30);m.a=0}}
+  if(v.ph===0){if(G.lv>=Math.min(.97,m.want)){m.up=0;B.down(G.x,G.y);m.ph=1}return .03}
+  if(v.ph===1){const hr=v.his[1]-46*B.R/100,ty=hr+(m.rude?-16:13)+23*G.s,tx=v.his[0]+(17*G.s+16)*(G.y>hr+90?1.7:.8),p=B.ptr,st=5+9*sk,fx=tx-G.off[0],fy=ty-G.off[1],d=Math.hypot(fx-p.x,fy-p.y),k=Math.min(1,st/Math.max(1,d));if(m.rude&&v.low===0&&B.tst.back>0)m.rude=0;go(p.x+(fx-p.x)*k+gs()*1.5,p.y+(fy-p.y)*k+gs()*1.5);return .016}
+  if(v.ph===3){m.y+=v.ck>0?6:v.th>(m.fast?.6:.3)?1.5:v.flow>.75&&!m.fast?0:-(2+2*sk);m.y=Math.max(L.H-L.BOT-120-L.H*.33,Math.min(L.H-L.BOT-120,m.y));go(200,m.y);return .016}
+  if(v.ph===5){m.a+=9;go(200+m.a,L.PY+30+m.a*.2);if(m.a>150)B.up(0,0);return .02}return .05}
  if(A.L&&A.tap){const s=A.L.find(s=>s.t>.85+(s.e_=s.e_??gs()*e*1.8));if(s){tap(s.x,s.y);return .1+.1*(1-sk)}return 0}
  if(A.aim){const p=A.aim();if(!p)return 0;const k=Math.round((p.x+p.y)*3);if(A.k_===undefined||p.in>(A.pi||0)+.05){A.k_=gs()*e*1.5}A.pi=p.in;if(p.in<=A.k_){tap(p.x,p.y);A.pi=-9;return .25}return .001}
  if(A.hold){const h=A.hold();if(!h)return 0;if(!h.on){A.h_=gs()*e*1.6;B.down(200,L.PY);return .02}if(h.v>=h.z+A.h_){B.up(200,L.PY)}return .001}

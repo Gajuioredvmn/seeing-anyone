@@ -15,7 +15,7 @@ import {BL,layBattle} from './lay.js';import {loadMo} from './mo.js';import {cle
 import {clearGuests} from './guest.js';
 import {person,lper} from './fig.js';import {EX,toward} from './face.js';
 const cv=document.getElementById('c'),g=cv.getContext('2d');D.g=g;
-const KEY='youduixiang1';let sv={lv:0,st:{},bk:{},best:0,vol:{m:.75,s:1,v:1},done:0,tch:{}};try{sv={...sv,...JSON.parse(localStorage[KEY]||'{}')}}catch(e){}
+const KEY='youduixiang1';let sv={lv:0,st:{},bk:{},best:0,vol:{m:.75,s:1,v:1},done:0,tch:{}};try{sv={...sv,...JSON.parse(localStorage[KEY]||'{}')}}catch(e){}sv.heart=sv.heart||{};
 // 舊存檔換成新格式：sl 每關三個章、heat 每關打過的辣度
 if(!sv.sl){sv.sl={};sv.heat={};for(const k in sv.st){const n=sv.st[k];if(n)sv.sl[k]=1|(n>1?4:0)}for(const k in sv.st)if(sv.st[k])sv.heat[k]=(sv.hot||{})[k]?3:1}
 const save=()=>{try{localStorage[KEY]=JSON.stringify(sv)}catch(e){}};A.vol={...sv.vol};
@@ -47,7 +47,7 @@ const SCR={
  title:()=>new Title(U),table:()=>{U.under=null;return new Table(U)},book:()=>new Book(U),duel:()=>new Duel(U),
  story:(k,end)=>new Story(k,L,U.px,end),
  tip:k=>new Tip(k),
- battle:(k,o)=>{const B=new Battle(k,BL,{...o,px:U.px,teach:1,tch:sv.tch,seen:(key,i)=>{const q=(Q[k].list||[])[i];if(!q)return 0;let n=0;q.a.forEach((a,j)=>{if(sv.bk[`${key}${i}.${j}`])n++});return n/q.a.length+Math.random()*.4},onFound:(b,j,t)=>U.found(b,j,t),done:(w,B)=>{if(w)U.won(k,B);else{U.lose++;U.trans={t:0,f:()=>{U.name='result';U.under=B;U.scr=new Result(U,false,B,k)}}}}});B.run(k==='all'?allFlow(B):k==='ma'?maFlow(B):B.story());return B},
+ battle:(k,o)=>{const B=new Battle(k,BL,{...o,px:U.px,teach:1,tch:sv.tch,seen:(key,i)=>{const q=(Q[k].list||[])[i];if(!q)return 0;let n=0;q.a.forEach((a,j)=>{if(sv.bk[`${key}${i}.${j}`])n++});return n/q.a.length+Math.random()*.4},onFound:(b,j,t)=>U.found(b,j,t),hearts:sv.heart,onHeart:(k,p)=>{sv.heart[k]=Math.max(sv.heart[k]||0,p+1);save()},done:(w,B)=>{if(w)U.won(k,B);else{U.lose++;U.trans={t:0,f:()=>{U.name='result';U.under=B;U.scr=new Result(U,false,B,k)}}}}});B.run(k==='all'?allFlow(B):k==='ma'?maFlow(B):B.story());return B},
  put:end=>new PutBack(L,U.px,end),
  dad:()=>new DadCar(L,U.px,()=>{A.voices(['st']);U.go('story','ba1',()=>U.go('ending'))}),
  ending:()=>new Ending(),endless:()=>new Endless(),
@@ -104,7 +104,7 @@ function draw(){D.g=g;boil(U.t);g.setTransform(1,0,0,1,0,0);g.fillStyle='#1a0a08
  // 印刷的紙紋與白邊
  const j=(U.t*5|0)%4;g.save();g.setTransform(dpr*.9,0,0,dpr*.9,-j*61*dpr,-j*37*dpr);g.fillStyle=pat||(pat=g.createPattern(grain,'repeat'));g.fillRect(0,0,cv.width*2,cv.height*2);g.restore()}
 let pat=null,last=0;addEventListener('resize',()=>{fit();pat=null});
-function loop(t){requestAnimationFrame(loop);if(window.HOLD||T_.hold||t-last<10)return;const d=Math.min(.05,(t-last)/1000||0);tune(t-last);last=t;step(d);draw()}
+function loop(t){requestAnimationFrame(loop);if(window.HOLD||T_.hold||t-last<10)return;const d=Math.min(.05,(t-last)/1000||0);tune(t-last);last=t;A.hold(!!U.ov);step(d);draw()}
 // 畫面順不順自己量：跑不動才降燈光，降了沒比較順就還原（例如手機省電模式本來就 30 格）
 const TU={p:0,n:0,s:0,m:0,w:240};function tune(ms){if(TU.p<0||!(ms>0)||ms>120)return;if(TU.w>0){TU.w--;return}TU.n++;TU.s+=ms;if(TU.n<(TU.p?60:120))return;const a=TU.s/TU.n;TU.n=TU.s=0;TU.w=20;if(TU.p===0){if(a<24){TU.w=900;return}TU.m=a;TU.p=1;LP.q=2}else if(TU.p===1){if(a>TU.m*.85){LP.q=0;TU.p=-1}else{TU.p=2;LP.q=1}}else{if(a>25&&a>TU.m*.88)LP.q=2;TU.p=-1}}
 fit();

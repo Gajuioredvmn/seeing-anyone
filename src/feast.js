@@ -1,5 +1,5 @@
 // 一桌菜：照真實大小擺（far 那頭一公分約 5.6 單位，越靠近自己越大）。轉盤會轉、碗盤會跳、親戚會伸筷子來夾
-import {D,INK,RED,GOLD,CREAM,PI,TAU,cl,mix,sm,eo,ei,back,rnd,pick,use,mkc,at,alpha,shp,cut,elp,dot,box,fill,curl,seedAt,mc,tx,F1} from './ink.js';
+import {D,INK,RED,GOLD,CREAM,PI,TAU,cl,mix,sm,eo,ei,back,rnd,pick,use,mkc,at,alpha,shp,cut,elp,dot,box,fill,curl,seedAt,mc,tx,F1,vol} from './ink.js';
 import {FOOD,sha} from './food.js';
 import {DISH} from './prop.js';
 import {relief,layer,LP} from './light.js';
@@ -15,7 +15,7 @@ export const bite=(k,x,y,s=1,r=0)=>at(x,y,r,s,()=>{({ball(){shp(elp(0,0,9,9,0,9)
 export const sticks=(x,y,a,len=100,gap=5,c='#c8301f')=>at(x,y,a,1,()=>{for(const s of[-1,1]){const p=[[s*gap*.4,0],[s*(gap+3),-len]];cut(p,7.4,INK,.5,1);cut(p,4.2,c,.5,1);cut([p[0],[s*gap*.7,-len*.3]],3.4,'#f3e2b8',.5,.9)}});
 const SP=new Map();export const clearFeast=()=>{for(const c of SP.values())c.width=1;SP.clear()};
 // 一道菜先印成圖（打好光），擺哪裡都用同一張
-function spr(k,cm,px){const s=cm/ (DS[k][1]) ,w=Math.ceil(cm*1.5),h=Math.ceil(cm*1.35),id=k+'|'+(cm|0)+'|'+px;let c=SP.get(id);if(!c){if(SP.size>18){const f=SP.keys().next().value;SP.get(f).width=1;SP.delete(f)}c=mkc(w*px,h*px);use(c.getContext('2d'),g=>{g.scale(px,px);seedAt(k.length*91);DS[k][0](w/2,h*.6,s);c.g=c.getContext('2d');relief(c,layer('fd',c.width,c.height),px,{cx:w/2,cy:h*.5,hx:w*.42,hy:h*.42,r:cm*.62,ra:.7,rw:1.8,gs:.8})});c.w=w;c.h=h;SP.set(id,c)}return c}
+function spr(k,cm,px){const s=cm/ (DS[k][1]) ,w=Math.ceil(cm*1.5),h=Math.ceil(cm*1.35),id=k+'|'+(cm|0)+'|'+px;let c=SP.get(id);if(!c){if(SP.size>18){const f=SP.keys().next().value;SP.get(f).width=1;SP.delete(f)}c=mkc(w*px,h*px);use(c.getContext('2d'),g=>{g.scale(px,px);seedAt(k.length*91);vol(2,()=>DS[k][0](w/2,h*.6,s));c.g=c.getContext('2d');relief(c,layer('fd',c.width,c.height),px,{cx:w/2,cy:h*.5,hx:w*.42,hy:h*.42,r:cm*.62,ra:.7,rw:1.8,gs:.8})});c.w=w;c.h=h;SP.set(id,c)}return c}
 const MENU={gu:['fish','hotpot','rolls','shrimp'],bo:['jar','hotpot','sausage','chicken'],shen:['cake','hotpot','greens','shrimp'],po:['orange','hotpot','nian','fish'],san:['chicken','hotpot','rolls','greens'],all:['fish','hotpot','shrimp','chicken']};
 export class Feast{
  constructor(k,L,px){this.k=k;this.L=L;this.px=px;this.t=rnd(9);this.d=(MENU[k]||MENU.all).map((n,i)=>({n,s:i,y:0,v:0,r:0,w:0}));this.sp=0;this.spN=rnd(9,15);this.r=[null,null];this.rw=[rnd(2,5),rnd(4,8)];this.it={y:0,v:0}}

@@ -4,7 +4,21 @@ export const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=t=>{t=cl(t)
 export const eo=t=>1-(1-cl(t))**3,ei=t=>cl(t)**2.4,back=t=>{t=cl(t);return 1+2.7*(t-1)**3+1.7*(t-1)**2},elas=t=>{t=cl(t);return t===0?0:t===1?1:2**(-9*t)*Math.sin((t*8-.75)*TAU/3)+1};
 export const INK='#1e1411',PAPER='#f6e7c8',RED='#d2301d',GOLD='#eda92a',TEAL='#1f7f76',PINK='#ec8577',NAVY='#27365f',CREAM='#fff6e0';
 export const F1='Carve,"Noto Serif TC","PingFang TC",serif',F2='CarveB,"Noto Sans TC","PingFang TC",sans-serif',FK='Kai,"LXGW WenKai TC","PingFang TC","Noto Sans TC",sans-serif';
-export const D={g:null,q:1};
+export const D={g:null,q:1,v:0};
+// ---- 立體：光從左上前方來。D.v 0 不做、1 人（大塊才做）、2 事先印好的圖（小塊也做）----
+export const vol=(v,f)=>{const o=D.v;D.v=v;f(D.g);D.v=o};
+// 現在畫的座標系裡，光在哪個方向（東西轉了、鏡射了，光還是從同一邊來）
+export const lightAt=()=>{const T=D.g.getTransform(),s=T.a*T.d-T.b*T.c<0?-1:1,x=(T.d*-.62-T.c*-.78)*s,y=(-T.b*-.62+T.a*-.78)*s,l=Math.hypot(x,y)||1;return[x/l,y/l]};
+const pa=(g,q,x,y)=>{g.moveTo(q[0][0]+x,q[0][1]+y);for(let i=1;i<q.length;i++)g.lineTo(q[i][0]+x,q[i][1]+y);g.closePath()};
+// 一塊形狀做成鼓起來的：受光面、背光面、刀刻的影子邊、反光。k<0＝凹下去
+export function puff(q,k=1,sk=0){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of q){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[1]<c)c=p[1];if(p[1]>d)d=p[1]}const w=b-a,h=d-c,s=Math.min(w,h),lim=D.v>1?9:21;if(s<lim||w>390||h>620)return;const g=D.g,[lx0,ly0]=lightAt(),sg=k<0?-1:1,lx=lx0*sg,ly=ly0*sg,K=Math.abs(k),cx=(a+b)/2,cy=(c+d)/2,e=Math.abs(lx)*w/2+Math.abs(ly)*h/2,m=Math.max(1.6,Math.min(s*.17,20));
+ g.save();g.beginPath();pa(g,q,0,0);g.clip();const G=g.createLinearGradient(cx+lx*e,cy+ly*e,cx-lx*e,cy-ly*e);G.addColorStop(0,`rgba(255,240,200,${.40*K})`);G.addColorStop(.34,`rgba(255,230,180,${.08*K})`);G.addColorStop(.5,'rgba(110,20,40,0)');G.addColorStop(1,sk?`rgba(150,42,40,${.52*K})`:`rgba(74,8,40,${.46*K})`);g.fillStyle=G;g.fillRect(a-1,c-1,w+2,h+2);
+ const cr=(o,col)=>{g.beginPath();pa(g,q,0,0);pa(g,q,lx*o,ly*o);g.fillStyle=col;g.fill('evenodd')};
+ cr(m,sk?`rgba(142,40,40,${.30*K})`:`rgba(80,10,40,${.27*K})`);if(s>40){cr(m*.3,`rgba(255,176,120,${.30*K})`)}cr(-m*.42,`rgba(255,250,226,${.34*K})`);g.restore()}
+// 圓柱（手臂、筷子、瓶子）：從 a 到 b，半徑 r，回傳橫切的漸層
+export function tube(ax,ay,bx,by,r,k=1){const[lx,ly]=lightAt(),L=Math.hypot(bx-ax,by-ay)||1;let nx=-(by-ay)/L,ny=(bx-ax)/L,f=nx*lx+ny*ly;if(f<0){nx=-nx;ny=-ny;f=-f}const G=D.g.createLinearGradient(ax+nx*r,ay+ny*r,ax-nx*r,ay-ny*r),hi=.18+.3*f,lo=.30+.24*f;G.addColorStop(0,`rgba(255,240,205,${hi*.55*k})`);G.addColorStop(.2,`rgba(255,246,214,${hi*k})`);G.addColorStop(.42,'rgba(255,236,190,0)');G.addColorStop(.56,'rgba(90,14,40,0)');G.addColorStop(.86,`rgba(74,8,40,${lo*k*1.25})`);G.addColorStop(.93,`rgba(82,14,44,${lo*k*.95})`);G.addColorStop(1,`rgba(170,60,60,${lo*k*.7})`);return G}
+// 軟軟的一團影子／亮光
+export const blob=(x,y,a,b,c,r=0)=>{const g=D.g;g.save();g.translate(x,y);if(r)g.rotate(r);g.scale(1,b/a);const q=g.createRadialGradient(0,0,0,0,0,a);q.addColorStop(0,c);q.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=q;g.beginPath();g.arc(0,0,a,0,TAU);g.fill();g.restore()};
 const R=new Float32Array(1024);{let s=7;for(let i=0;i<1024;i++){s=(s*16807)%2147483647;R[i]=s/2147483647*2-1}}
 let sd=0,cn=0;export const boil=t=>{sd=((t*5|0)%4)*211;cn=0};export const seedAt=n=>{cn=n};
 export const use=(g,f)=>{const o=D.g;D.g=g;f(g);D.g=o};
@@ -23,7 +37,7 @@ export function rim(q,lw,c=INK,j=.35){const n=q.length;if(n<3)return;const g=D.g
  g.beginPath();g.moveTo(O[0],O[1]);for(let i=1;i<n;i++)g.lineTo(O[i*2],O[i*2+1]);g.closePath();g.moveTo(I[0],I[1]);for(let i=1;i<n;i++)g.lineTo(I[i*2],I[i*2+1]);g.closePath();g.fillStyle=c;g.fill('evenodd')}
 export const area=q=>{let s=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];s+=a[0]*b[1]-b[0]*a[1]}return s};
 // 一塊色＋墨框（顏色故意印歪一點點）
-export function shp(p,c,lw=3,o={}){let q=o.raw?p:o.pol?pol(p,o.st):smp(p,1,o.st);if(area(q)>0)q=[...q].reverse();if(c)fill(q,c,o.mx??1.1,o.my??.8);if(o.in){const g=D.g;g.save();path(q);g.clip();o.in(g);g.restore()}if(lw)rim(q,lw,o.c||INK,o.j);return q}
+export function shp(p,c,lw=3,o={}){let q=o.raw?p:o.pol?pol(p,o.st):smp(p,1,o.st);if(area(q)>0)q=[...q].reverse();if(c)fill(q,c,o.mx??1.1,o.my??.8);if(o.in){const g=D.g;g.save();path(q);g.clip();o.in(g);g.restore()}if(D.v&&c&&o.v!==0)puff(q,o.v||1);if(lw)rim(q,lw,o.c||INK,o.j);return q}
 // 一刀：兩頭尖
 export function cut(p,w=3,c=INK,a=.1,b=.1,o={}){const q=o.raw?p:p.length>2?smp(p,0,o.st):pol2(p[0],p[1]),n=q.length,g=D.g,A=[],B=[],c0=cn++;for(let i=0;i<n;i++){const u=q[Math.max(0,i-1)],v=q[Math.min(n-1,i+1)];let dx=v[0]-u[0],dy=v[1]-u[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const t=i/(n-1),s=Math.min(1,Math.sin(PI*(t*.86+.07))**.7*1.12),W=w*mix(t<.5?a:b,1,s)*(1+.14*R[(i*11+c0*29+sd)&1023])/2;A.push([q[i][0]-dy*W,q[i][1]+dx*W]);B.push([q[i][0]+dy*W,q[i][1]-dx*W])}
  g.beginPath();g.moveTo(A[0][0],A[0][1]);for(let i=1;i<n;i++)g.lineTo(A[i][0],A[i][1]);for(let i=n;i--;)g.lineTo(B[i][0],B[i][1]);g.closePath();g.fillStyle=c;g.fill()}
