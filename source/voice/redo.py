@@ -25,6 +25,6 @@ for r in range(N):
     for x in T:
         if not bad(x): continue
         s=str(int(sys.argv[2])+r); k=x['id']; n=len(vt.py(x['text'])) or 2; tone=('女聲，'+[x['tone'],'自然，清楚',x['tone'],'高亮，咬字清楚'][r%4]) if x['who'] in FEM else (TN[(r+1)%4] or x['tone'])
-        w,sr=vt.say(vt.spoken(f"({tone}){x['text']}"),ref=cast.best(x['who']),seed=int(s),flow_steps=8,n=int(n*3.4+20)); sf.write(f'{O}{k}_{s}.wav',w,sr); m=vt.meas(w,sr); h=vt.hear(w,sr); p=vt.per(x['text'],h[0]) if n>1 else 0; d=m['off']-m['on']
+        w,sr=vt.say(vt.spoken(f"({tone}){x['text']}"),ref=cast.best(x['who']),seed=int(s),flow_steps=6,n=int(n*3.4+20)); sf.write(f'{O}{k}_{s}.wav',w,sr); m=vt.meas(w,sr); h=vt.hear(w,sr); p=vt.per(x['text'],h[0]) if n>1 else 0; d=m['off']-m['on']
         q=sex(w,sr); v=dict(t=x['text'],**q,per=round(p,2),dur=round(float(d),2),f0=float(m['f0']),h=h[0],ok=bool(d>.12*n and d<1.1*n+2.2 and m['off']<m['dur']-.02)); J.setdefault(k,{})[s]=v; json.dump(J,open(O+'log.json','w'),ensure_ascii=False); print(">>",r,k,round(score(x,v),2),v['per'],round(v['f0']),h[0][:20],v['m'],v['f'],v['c'],flush=True)
 print('剩',[x['id'] for x in T if bad(x)])

@@ -5,7 +5,7 @@ O='/home/claude/vo/out/'; J=json.load(open(O+'log.json')); W=defaultdict(list); 
 ME={'gu_l0m0','gu_l0r0'}
 def grp(x):
     i,w=x['id'],x['who']
-    m=re.search(r'\.(?:s|h)_(\w+)\.',i)
+    m=re.search(r'\.(?:s|h|c)_(\w+)\.',i)
     if m: return m.group(1)
     if i.startswith('me.toast'): return 'bo'
     if re.match(r'(gu|bo|shen|duo|po|san)\.help',i): return 'all'

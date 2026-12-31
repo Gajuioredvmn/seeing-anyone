@@ -13,7 +13,7 @@ import {lit} from './light.js';
 import {BL,fitWho} from './lay.js';
 import {Feast,IT} from './feast.js';
 import {Guests} from './guest.js';
-import {sit,stand,perform} from './play.js';
+import {sit,stand,perform,emoOf,emote} from './play.js';
 import {Battle} from './battle.js';
 import {sinkTop} from './home.js';
 export const XF={happy:{hp:1,mc:1,mo:.15,pi:.08},soft:{el:.8,er:.8,mc:.5,ba:-.25,br:.2},wow:{el:1.3,er:1.3,br:1,mc:.9,mo:.4,mw:1.1},stern:{el:.55,er:.55,ba:.7,mc:-.5,pi:.12,ly:.3},smug:{el:.5,er:.7,mc:.9,ba:.15,br:.3,pi:.14},tired:{el:.45,er:.45,mc:-.4,ba:-.5,ly:.4},ask:{el:1.1,er:.9,br:.6,mc:.2,ti:.08},sad:{el:.6,er:.6,ba:-.8,mc:-.4,ly:.5},cry:{hp:1,ba:-.8,mc:.4,tr:.8},plain:{el:.6,er:.6,mc:-.1,ba:.05},blank:{el:1.35,er:1.35,br:.9,ba:-.3,mo:.18,mw:.5},shock:{el:1.4,er:1.4,br:1,ba:-.7,mo:.8,mw:.8,sw:1,sh:.2},panic:{el:1.3,er:1.3,br:.8,ba:-.9,te:1,mw:1.1,sw:1},uneasy:{el:.9,er:.9,lx:.8,ba:-.6,mc:-.2,sw:.7},sigh:{el:0,er:0,ba:-.6,mo:.2,mw:.6,ti:.08},oops:{el:1.1,er:1.1,lx:.9,br:.5,mc:-.1,ba:-.3,mw:.6},busy:{el:.6,er:.6,ly:.7,mc:.3,ya:-.3}};
@@ -28,7 +28,7 @@ export class Story{constructor(k,L,px,end){this.k=k;this.S=STORY[k];this.L=L;thi
  // 飯桌：跟對戰同一個角度，人、菜、手都照真的大小
  table(kk,w,o,t,q){const L=BL,px=this.px;if(!this.ft||this.fk!==kk){this.fk=kk;this.ft=new Feast(kk,L,px);this.gs=new Guests(kk,L,px)}if(w!=='san')this.gs.draw(w);else if(kk==='san')this.gs.draw();
   if(!w){tableTop(L,kk,px);this.ft.draw(1);this.ft.draw(2);return}
-  const{R,CY}=fitWho(w,L),f=o.f||o.me,talk=this.s[0]===w,P=sit(w,f,t,this.v||0,this.d,{talk,pose:o.pose,s:this.i+this.k.length}),y=CY+(1-q)*200,e=this.face(P),A_=this.sm(P.a),br=Math.sin(t*2)*2;
+  const{R,CY}=fitWho(w,L),f=o.f||o.me,talk=this.s[0]===w,en=talk&&!o.pose&&['gu','bo','shen','duo','po','san'].includes(w)&&(t<this.d+.5||t%5<3)?emoOf(this.s[2]):null,EM_=en?emote(en,w,t,this.v||0,null,this.i&1):null,P=EM_?{...EM_,x:EM_.e}:sit(w,f,t,this.v||0,this.d,{talk,pose:o.pose,s:this.i+this.k.length}),y=CY+(1-q)*200,e=this.face(P),A_=this.sm(P.a),br=Math.sin(t*2)*2;
   if(w==='san'){tableTop(L,kk,px);Battle.prototype.drawTab.call({L:{...L,CY},R,id:'san',st:'say',stT:9,t:this.T||0,rt:this.T||0,x:200,px,P:{},doo:[],glit:f==='sad'||f==='cry'?.2+.2*Math.sin(t*3):0,frzT:0},{e,a:A_,sh:P.sh,lean:P.lean,br});this.ft.draw(1);this.ft.draw(2);return}
   const pt=part=>()=>{if(part==='arms')for(const[n,X,Y,s,...a]of P.seat||[])at(200+X*R/100,CY+Y*R/100,0,R/100*(s||1),()=>IT[n](...a));seedAt(100);person(w,200,y,R,{e,a:A_,sh:P.sh,lean:P.lean,br,part})};
   lit(px,pt('body'),{key:'q',now:this.T||0,tag:this.k+this.i,hold:.031,h:Math.ceil(L.TY+30),cx:200,cy:CY+10,hx:200,hy:L.CY+10,r:R*1.5});tableTop(L,kk,px);lit(px,pt('arms'),{key:'r',now:this.T||0,tag:this.k+this.i,hold:.04,y0:Math.max(0,Math.floor(L.CY-R*1.5)),h:Math.ceil(L.TY+R*1.42),cx:200,cy:CY+10,hx:200,hy:L.CY+10,r:R*1.5,sh:.24,sx:6,sy:10,gs:.3,ra:0,hat:'rgba(92,14,26,.17)'});this.ft.draw(1);this.ft.draw(2)}

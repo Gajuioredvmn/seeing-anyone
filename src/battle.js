@@ -9,6 +9,9 @@ import {person} from './fig.js';
 import {EX,E0,toward} from './face.js';
 import {head} from './face.js';
 import {tile,wid} from './tile.js';
+import {emoOf,emote} from './play.js';
+// 這些台詞本來就有自己的動作
+const NOEM=new Set(['stuff','seed','near','ult','rude','sigh','cup','cheers','miss','pour','low','high','ahh','bottom','empty','left','choke','photo','wall','why','whyend','steal','stink','huh','heard','loud','line','freeze','back','heart','hr','tr','lose','rage','p2']);
 import {bg,tableTop} from './set.js';
 import {DISH,bowl,ball,seedp} from './prop.js';
 import {ACT,cue} from './acts.js';
@@ -17,7 +20,7 @@ import {T as TM,HOT,hspd} from './temper.js';
 import {fitWho} from './lay.js';
 import {Feast,IT,sticks,bite} from './feast.js';
 import {hand} from './hand.js';
-import {heart,side} from './heart.js';
+import {heart,side,gab} from './heart.js';
 export const W=400;
 const PUN='，？！。、';
 // 每一題先算好：每個答案要怎麼動手
@@ -35,16 +38,20 @@ export class Battle{
  fit(id){const q=fitWho(id,this.L);this.R=q.R;this.L.CY=q.CY}
  // ---- 小工具 ----
  run(g){this.co.push({g,w:0});return this}
- bark(k,o={}){const w=o.who||this.id,L=(BARK[w]||{})[k];if(!L)return 0;const m=this['b_'+w+k]=o.i??((this['b_'+w+k]??(Math.random()*L.length|0))+1)%L.length,id=`${w}.${k}.${m}`;const tx=L[m][0],S=this.S,go=()=>{const d=A.say(id,{text:tx,who:w,...this.vo(w)});if(!o.quiet)this.talk(tx,w,d,o);return d};
+ bark(k,o={}){const w=o.who||this.id,L=(BARK[w]||{})[k];if(!L)return 0;const m=this['b_'+w+k]=o.i??((this['b_'+w+k]??(Math.random()*L.length|0))+1)%L.length,id=`${w}.${k}.${m}`;const tx=L[m][0],S=this.S;if(!NOEM.has(k))o={...o,tone:L[m][1]};const go=()=>{const d=A.say(id,{text:tx,who:w,...this.vo(w)});if(!o.quiet)this.talk(tx,w,d,o);return d};
   // 題目唸到一半不可以被自己的其他話蓋掉；主角還在講，就等他講完再接
   if(!o.now&&S&&S.st==='say'&&w===S.who&&A.talking(w)&&A.pos(w,S.vid)!=null)return 0;
   if(o.soft&&(A.talking(w)||this.qd))return 0;
   if(!o.now&&w!=='me'){const O=()=>Object.keys(A.cur).filter(x=>(x!==w||S&&S.mid&&A.cur[x].id===S.mid)&&!/^k\d/.test(x)&&A.left(x)>.05),q=Math.max(0,...O().map(A.left));if(q){if(o.soft)return 0;this.qd=(this.qd||0)+1;this.run((function*(B){yield()=>!O().length;B.qd--;go()})(this));return q+A.len(id,tx)+.05}}
   return go()}
+ // 照語氣演：正在挨打就等打完那一下，正在做招式就不搶
+ feel(tone){const n=emoOf(tone);if(!n||this.act&&!this.act.cam_)return;this.emo_={n,vr:(this.evn=(this.evn||0)+1)&1};if(['idle','wait','laugh','say','emo','aside'].includes(this.st)){this.emo=this.emo_;this.emo_=null;this.st='';this.set('emo')}}
  // 等大家把話講完；m 至少等多久
  *hear(m=.3,g=.06){yield m;yield()=>!A.any()&&!this.qd;yield g}
  vo(w){return w==='san'?{tel:1}:{}}
- talk(s,w,d,o={}){const c=A.cur[w],id=c&&c.id;if(w==='me'){this.meB={s,w,id,t:0,d:d+.35,vd:d};return}this.bub={s,w,id,t:0,d:d+.45,vd:d,big:o.big}}
+ talk(s,w,d,o={}){
+  if(w===this.id&&o.tone)this.feel(o.tone);if(w==='me'&&o.tone)this.meE={n:emoOf(o.tone),t:0,d:d+.3};
+  const c=A.cur[w],id=c&&c.id;if(w==='me'){this.meB={s,w,id,t:0,d:d+.35,vd:d};return}this.bub={s,w,id,t:0,d:d+.45,vd:d,big:o.big}}
  set(st){if(this.st!==st){this.st=st;this.stT=0}}
  say(s,x,y,o={}){this.pop.push({s,x:cl(x,20+(o.z||30)*s.length*.42,380-(o.z||30)*s.length*.42),y,t:0,L:o.L||.95,z:o.z||30,c:o.c||'#ffe14a',r:o.r??rnd(-.1,.1),vy:o.vy??-24,s2:o.s2})}
  part(o){if(this.fx.length<240)this.fx.push({x:200,y:300,vx:0,vy:0,g:0,l:.6,t:0,r:5,c:CREAM,k:'bit',a:rnd(6),va:rnd(-8,8),...o})}
@@ -99,7 +106,7 @@ export class Battle{
  *story(){const F=this.F,L=Q[this.id];let nq=0;this.o.intro!==0&&(yield*this.intro());let i=0;while(!this.dead){const pat=F.pat[this.ph];for(const s of pat){if(this.dead)return;
     if(!this.ph&&this.hp<=this.max*.5){this.ph=1;yield*this.phase2();break}
     if(this.id==='gu'&&this.stat.ok===2&&this.o.tch&&!this.o.tch.ball){this.o.tch.ball=1;yield*this.teachBall()}
-    if(s==='q'){yield*this.oneT(L.list,`${this.id}_l`);nq++;if(!this.rage&&!this.dead&&(nq===3||nq===8))yield*side(this,nq===3?0:1)}else if(ACT[s]&&!(this.rage&&s==='ult'))yield*ACT[s](this);if(!this.hrt&&!this.dead&&this.hp<=this.max*.74){this.hrt=1;yield*heart(this)}
+    if(s==='q'){yield*this.oneT(L.list,`${this.id}_l`);nq++;if(!this.rage&&!this.dead&&(nq===3||nq===8))yield*side(this,nq===3?0:1);else if(!this.rage&&!this.dead&&(nq===1||nq%3===2&&nq!==8||nq>8&&nq%3===0))yield*gab(this)}else if(ACT[s]&&!(this.rage&&s==='ult'))yield*ACT[s](this);if(!this.hrt&&!this.dead&&this.hp<=this.max*.74){this.hrt=1;yield*heart(this)}
     if(!this.ph&&this.hp<=this.max*.5){this.ph=1;yield*this.phase2();break}if(!this.rage&&this.ph&&this.hp<=this.max*.25&&!this.dead)yield*TM.rage(this)}}}
  *oneT(L,key){const lv=TM.roll(this);if(lv)yield*TM.pre(this,lv);return yield*this.one(L,key,{tr:lv})}
  // 教一次：張嘴的時候塞貢丸
@@ -111,9 +118,9 @@ export class Battle{
   const S0=this.ask(q,b,o);let r=S0.next();while(!r.done){yield r.value;r=S0.next()}yield*this.after(q,b,r.value);return r.value}
  // 反應
  *after(q,b,res){if(!res||res.stuff)return;const who=q.who||this.id;if(res.boom){this.set('laugh');this.bark('ok',{who:this.o.barkWho||who});yield*this.hear(.8,.1);this.set('idle');yield .1;return}
-  const a=q.a[res.j],rid=reactId(b,q,res.j);let d=.6;if(a[2]){if(A.any()||this.qd)yield*this.hear(0);d=A.say(rid,{who,text:a[2],...this.vo(who)});this.talk(a[2],who,d)}if(res.tier===0){this.set('laugh')}this.open=d;yield*this.hear(.6,.04);if(who==='bo'&&res.tier&&this.boR&&!this.rage&&(this.cm=(this.cm||0)+1)===2){this.bark('calm');yield*this.hear(.3)}if(this.st!=='chew')this.set('idle');this.open=0;yield this.rage?.05:this.ph?.12:.25}
+  const a=q.a[res.j],rid=reactId(b,q,res.j);let d=.6;if(a[2]){if(A.any()||this.qd)yield*this.hear(0);d=A.say(rid,{who,text:a[2],...this.vo(who)});this.talk(a[2],who,d,{tone:a[3]})}if(res.tier===0){this.set('laugh')}this.open=d;yield*this.hear(.6,.04);if(who==='bo'&&res.tier&&this.boR&&!this.rage&&(this.cm=(this.cm||0)+1)===2){this.bark('calm');yield*this.hear(.3)}if(this.st!=='chew')this.set('idle');this.open=0;if(res.tier>1&&this.mode!=='all'&&this.k!=='all'&&!this.rage&&!this.dead&&(this.gq=(this.gq||0)+1)%4===2){this.bark('good',{who:'me'});yield*this.hear(.4)}yield this.rage?.05:this.ph?.12:.25}
  // ---- 每一格 ----
- step(dt0){this.rt+=dt0;let dt=dt0;if(this.stop>0){this.stop-=dt0;dt=0}else if(this.slow>0){this.slow-=dt0;dt=dt0*.3}this.t+=dt;this.stT+=dt;this.dt=dt;A.tick(dt0);
+ step(dt0){this.rt+=dt0;let dt=dt0;if(this.stop>0){this.stop-=dt0;dt=0}else if(this.slow>0){this.slow-=dt0;dt=dt0*.3}this.t+=dt;this.stT+=dt;if(this.emo_&&this.st==='hit'&&this.stT>.42){if(A.talking(this.id)){this.emo=this.emo_;this.set('emo')}this.emo_=null}if(this.st==='emo'&&this.stT>.45&&!A.talking(this.id))this.set(this.S&&this.S.st==='live'?'wait':'idle');if(this.meE&&(this.meE.t+=dt)>this.meE.d)this.meE=null;this.dt=dt;A.tick(dt0);
   for(const c of[...this.co]){c.w-=dt;if(c.w>0||(c.f&&!c.f()))continue;c.f=null;const r=c.g.next();if(r.done){const i=this.co.indexOf(c);if(i>=0)this.co.splice(i,1)}else if(typeof r.value==='function')c.f=r.value;else c.w=r.value||0}
   this.stepS(dt);if(this.id==='po')this.stepPhoto(dt0);if(this.act&&this.act.step)this.act.step(dt);
   if(this.doo.length){if(this.frzT)this.dooT=0;else if((this.dooT=(this.dooT||0)+dt0)>7){this.doo=[];this.dooT=0}}
@@ -130,7 +137,7 @@ export class Battle{
   if(P.fx&&!this.fx_)this.part({k(q,u){seedp(q.x,q.y,1.5,q.a)},x:this.x+P.fx.x*this.R/100,y:this.L.CY+P.fx.y*this.R/100,vx:rnd(-50,-20),vy:rnd(-60,-20),g:520,va:12,l:.42});this.fx_=P.fx||0;
   this.look(dt0);this.camStep(dt0);this.hm=(this.hm||0)+((this.hmT||0)-(this.hm||0))*Math.min(1,dt0*3.4);if(this.pal&&(this.pal.t+=dt0)>this.pal.d)this.pal=null;if(this.ft){this.ft.calm=!!this.act;this.ft.step(dt0)}
   {const q=this.spr=this.spr||{ti:[0,0],ya:[0,0],pi:[0,0],ln:[0,0]},hd=this.st==='hit',K=hd?420:190,C=hd?21:17,go=(n,to)=>{const z=q[n];let d=Math.min(dt0,.034);for(let i=0;i<2;i++){z[1]+=((to-z[0])*K-z[1]*C)*d/2;z[0]+=z[1]*d/2}return z[0]};this.e.ti=go('ti',P.e.ti||0);this.e.ya=go('ya',P.e.ya||0);this.e.pi=go('pi',P.e.pi||0);this.lean=go('ln',P.lean||0);this.e.hb+=cl(q.ti[1]*.22+q.ya[1]*.12,-1.4,1.4)}
-  const mv=A.mouth('me'),h=1-this.me/this.maxMe,S=this.S,hot=S&&S.st==='live'&&S.ft/S.T>.62;toward(this.em,this.meHit>.15?EX({hp:0,el:.1,er:.1,ba:-.8,te:1,mw:1.3,red:.6,sh:this.meHit,ti:-.1}):S&&S.st==='win'?EX({el:.7,er:.9,ba:.5,br:.3,mc:.9,mo:mv*.8,pi:.1,ti:.06}):hot?EX({el:1.3,er:1.3,br:.7,ba:-.6,te:1,sw:1,sh:.25}):EX({el:1-h*.2,er:1-h*.2,ly:-.4,lx:cl((this.ptr.x-300)/200,-1,0),ba:-h*.6,mc:.25-h*.7,sw:h>.6?.8:0,mo:mv*.8}),dt0);
+  const mv=A.mouth('me'),h=1-this.me/this.maxMe,S=this.S,hot=S&&S.st==='live'&&S.ft/S.T>.62;toward(this.em,this.meE&&this.meE.n?EX({...emote(this.meE.n,'me',this.meE.t,mv,this,0).e,mo:mv*.9}):this.meHit>.15?EX({hp:0,el:.1,er:.1,ba:-.8,te:1,mw:1.3,red:.6,sh:this.meHit,ti:-.1}):S&&S.st==='win'?EX({el:.7,er:.9,ba:.5,br:.3,mc:.9,mo:mv*.8,pi:.1,ti:.06}):hot?EX({el:1.3,er:1.3,br:.7,ba:-.6,te:1,sw:1,sh:.25}):EX({el:1-h*.2,er:1-h*.2,ly:-.4,lx:cl((this.ptr.x-300)/200,-1,0),ba:-h*.6,mc:.25-h*.7,sw:h>.6?.8:0,mo:mv*.8}),dt0);
   const p=this.ptr,rx=394,ry=this.L.H-this.L.BOT-232;if(!p.dn&&!this.hold){p.x+=(rx+Math.sin(this.rt*1.3)*4-p.x)*Math.min(1,dt0*6);p.y+=(ry+Math.sin(this.rt*1.7)*3-p.y)*Math.min(1,dt0*6)}p.c+=((p.dn?1:0)-p.c)*Math.min(1,dt0*24);if(this.hold){const h=this.hold;h.x+=(p.x-h.x)*Math.min(1,dt0*28);h.y+=(p.y-14-h.y)*Math.min(1,dt0*28)}if(this.trail){this.trail.forEach(q=>q[2]+=dt0);while(this.trail.length&&this.trail[0][2]>.16)this.trail.shift()}
   for(const f of[...this.fly||[]]){f.t+=dt0/f.d;if(f.t>=1){this.fly.splice(this.fly.indexOf(f),1);f.end&&f.end()}}
  }
@@ -144,7 +151,7 @@ export class Battle{
   else if(S.soft&&S.st==='win'){S.wt+=dt;if(S.wt>Math.max(1.2,S.md||1)+.2&&!(S.mw&&A.pos(S.mw,S.mid)!=null&&A.talking(S.mw)))S.st='done'}
   else if(S.st==='win'||S.st==='self'){S.wt+=dt;const on=S.wt<S.md+2.4&&A.pos(S.mw,S.mid)!=null&&A.talking(S.mw);if(S.wt>(S.st==='self'?.75:.6)&&!on&&!S.fl){S.fl=1;S.f0=S.wt;S.tk.forEach(t=>{t.fx=t.x;t.fy=t.y});A.sfx('whoosh')}if(S.fl&&S.wt>S.f0+.2){this.impact(S)}}
   else if(S.st==='boom'){S.wt+=dt;for(const t of S.tk)if(t.vx!==undefined){t.vy+=900*dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.r+=t.va*dt}if(S.wt>.75){S.res={boom:1};S.st='done'}}}
- impact(S){S.st='done';if(S.res.tier===0){this.hurt(1);return}const a=S.res,base=[0,5,9,14][a.tier]*(S.o.k||1),d=base*(S.bon||1)*(a.early?1.5:1)*(a.q>.7&&!a.early?1.15:1);S.tk.filter(t=>!t.g&&!t.mk).slice(-3).forEach((t,i)=>this.stuck.push({s:t.s,k:'win',x:rnd(-50,50),y:rnd(-60,50),r:rnd(-.6,.6),t:0,l:1+i*.15,z:26}));if(S.o.noDmg){this.set('hit');this.hb=1;this.sh=6;A.sfx('smack');return}if(this.shd){const r=TM.shield(this,d,a.tier===3?9:1,{quiet:1,keep:a.tier===3?1:.6});if(!r)return;this.hit(r);return}this.hit(d)}
+ impact(S){S.st='done';if(S.res.tier===0){this.hurt(1);return}const a=S.res,base=[0,5,9,14][a.tier]*(S.o.k||1),d=base*(S.bon||1)*(a.early?1.5:1)*(a.q>.7&&!a.early?1.15:1);S.tk.filter(t=>!t.g&&!t.mk).slice(-3).forEach((t,i)=>this.stuck.push({s:t.s,k:'win',x:rnd(-50,50),y:rnd(-60,50),r:rnd(-.6,.6),t:0,l:.5+i*.08,z:26}));if(S.o.noDmg){this.set('hit');this.hb=1;this.sh=6;A.sfx('smack');return}if(this.shd){const r=TM.shield(this,d,a.tier===3?9:1,{quiet:1,keep:a.tier===3?1:.6});if(!r)return;this.hit(r);return}this.hit(d)}
  // ---- 手指 ----
  rowY(S,j){return this.L.PY+(j-((S.rows||1)-1)/2)*(S.z+13)}
  down(x,y){const p=this.ptr;p.dn=1;p.sx=p.x=x;p.sy=p.y=y;p.t=this.rt;this.trail=[[x,y,0]];if(this.dead)return;if(this.act&&this.act.down&&this.act.down(x,y))return;const L=this.L,S=this.S;
@@ -176,7 +183,7 @@ export class Battle{
   A.sfx('pop');this.keep(t.s,S.k,h.x,h.y,aim);this.lay(S);if(d){if(S.tm&&S.tm.id==='duo'&&(S.tm.n>0&&S.st==='live'||S.tk.some(q=>q.jk&&!q.g))){S.tm.n=0;if(S.tk.some(q=>q.jk&&!q.g)){S.pend=d;this.say('還有屁！',200,this.L.PY-S.z-24,{z:26,c:'#d8e070',L:.8});return}}this.good1(S,d)}}
  keep(s,k,x,y,aim,jk){if(aim&&!this.tipS){this.throw_({s,k},x,y,()=>this.charHit({s,k,jk}));return}if(this.mode==='show'){this.throw_({s,k},x,y,()=>A.sfx('bloop',{v:.4}),()=>[200,this.L.H+40],.5,60);return}const by=this.L.H-this.L.BOT-84;if(this.bowl.length>=4){const o=this.bowl.shift()}this.bowl.push({s,k,h:1,jk});const b=this.bowl.at(-1);this.throw_({s,k},x,y,()=>{b.h=0;A.sfx('bloop',{v:.5})},()=>[this.bx(Math.max(0,this.bowl.indexOf(b))),by],.26,60)}
  throw_(o,x,y,end,to,d=.2,arc=36){(this.fly=this.fly||[]).push({...o,x,y,t:0,d,end,to:to||(()=>[this.x+Math.sin(this.rt*9)*10,this.L.CY+14]),arc,a:rnd(-3,3)});A.sfx('whoosh',{v:.5,r:1.3})}
- charHit(b){if(this.shd){TM.shield(this,0,1);this.stuck.push({s:b.s,k:b.k,x:rnd(-30,30),y:rnd(60,80),r:rnd(-.7,.7),t:0,l:.8,z:26});return}if(b.s==='屁'&&b.jk){this.stat.pi=(this.stat.pi||0)+1;this.stuck.push({s:'屁',k:'fart',x:rnd(-40,40),y:rnd(-40,30),r:rnd(-.6,.6),t:0,l:1.7,z:34});this.say('臭！',this.x+rnd(-30,30),this.L.CY-90,{z:38,c:'#d8e070'});A.sfx('puff');this.dmg(6.5,{stop:.05});for(let j=0;j<6;j++)this.part({k(q,u){alpha(1-u,()=>curl(q.x,q.y,10+u*10,1,4.4,'#a9b04a',q.a,1.2))},x:this.x+rnd(-60,60),y:this.L.CY+rnd(-30,40),vx:rnd(-50,50),vy:rnd(-90,-20),l:.8,va:2});if(this.st==='idle'||this.st==='wait'){this.set('laugh');this.bark('stink',{quiet:1})}return}this.stuck.push({s:b.s,k:b.k,x:rnd(-46,46),y:rnd(-50,40),r:rnd(-.7,.7),t:0,l:1.7,z:30});this.dmg(2.6,{stop:.03});if(this.st==='idle'||this.st==='wait')this.hb=1}
+ charHit(b){if(this.shd){TM.shield(this,0,1);this.stuck.push({s:b.s,k:b.k,x:rnd(-30,30),y:rnd(60,80),r:rnd(-.7,.7),t:0,l:.8,z:26});return}if(b.s==='屁'&&b.jk){this.stat.pi=(this.stat.pi||0)+1;this.stuck.push({s:'屁',k:'fart',x:rnd(-40,40),y:rnd(-40,30),r:rnd(-.6,.6),t:0,l:1.7,z:34});this.say('臭！',this.x+rnd(-30,30),this.L.CY-90,{z:38,c:'#d8e070'});A.sfx('puff');this.dmg(6.5,{stop:.05});for(let j=0;j<6;j++)this.part({k(q,u){alpha(1-u,()=>curl(q.x,q.y,10+u*10,1,4.4,'#a9b04a',q.a,1.2))},x:this.x+rnd(-60,60),y:this.L.CY+rnd(-30,40),vx:rnd(-50,50),vy:rnd(-90,-20),l:.8,va:2});if(this.st==='idle'||this.st==='wait'){this.set('laugh');this.bark('stink',{quiet:1})}return}this.stuck.push({s:b.s,k:b.k,x:rnd(-46,46),y:rnd(-50,40),r:rnd(-.7,.7),t:0,l:.8,z:30});this.dmg(2.6,{stop:.03});if(this.st==='idle'||this.st==='wait')this.hb=1}
  ballHit(){const S=this.S,op=this.forceOpen||(S&&S.st==='say')||this.st==='inhale'||A.mouth(this.id)>.12&&this.st!=='chew';if(this.id==='san'){A.sfx('clack',{r:.6});this.say('咚',this.x,this.L.CY,{z:34});this.bark('stuff');this.ballGl=1;return}
   if(this.shd){TM.shield(this,0,9);this.dmg(3,{stop:.06});return}
   if(op){if(S&&S.st!=='win'&&S.st!=='self'){S.res={stuff:1};S.st='done'}A.hush(this.id);this.set('chew');this.open=2.4;this.stuffed=1;this.dmg(6,{stop:.09});this.say('塞住！',this.x,this.L.CY-90,{z:44,c:'#ffe14a'});A.sfx('stuff');const d=this.bark('stuff');const T=this.id==='po'?3.6:2.2;this.co.unshift({g:(function*(B){yield T;if(B.st==='chew')B.set('idle');B.open=0;B.stuffed=0})(this),w:0});for(const c of this.co.slice(1))c.w=Math.max(c.w,T)}

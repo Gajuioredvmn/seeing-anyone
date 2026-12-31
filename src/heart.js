@@ -5,8 +5,8 @@ import {A} from './audio.js';
 import {tile,wid} from './tile.js';
 import {toast} from './toast.js';
 // 誰會插話：[誰, 哪一句, 第幾句]
-export const SIDE={gu:[['shen','s_gu',0],['ba','s_gu',0]],bo:[['gu','s_bo',0],['jie','s_bo',0]],shen:[['bo','s_shen',0],['jie','s_shen',0]],duo:[['ma','s_duo',0],['ma','s_duo',1]],po:[['gu','s_po',0],['ba','s_po',0]],san:[['bo','s_san',0],['gu','s_san',0]]};
-export function*side(B,i){const q=SIDE[B.id]&&SIDE[B.id][i];if(!q||B.dead)return;const[w,k,n]=q;B.set('idle');yield .15;const d=B.bark(k,{who:w,i:n}),gi=B.gs?B.gs.w.indexOf(w):1;if(B.bub)B.bub.g=gi<0?1:gi;if(B.gs)B.gs.talk(w,d+.3);yield*B.hear(.6,.04);B.asd=gi===0?-1:1;B.set('aside');A.sfx('nose',{v:.6});if(B.hp>B.max*.1)B.dmg(B.max*.022,{quiet:1});B.bark('side',{i});yield*B.hear(.8,.12);B.set('idle');yield .15}
+export const SIDE={gu:[['shen','s_gu',0,0],['ba','s_gu',0,1],['bo','s_gu',0,2],['po','s_gu',0,3],['ma','s_gu',0,1]],bo:[['gu','s_bo',0,0],['jie','s_bo',0,1],['gu','s_bo',1,2],['shen','s_bo',0,3],['duo','s_bo',0,4],['ba','s_bo',0,5]],shen:[['bo','s_shen',0,0],['jie','s_shen',0,1],['gu','s_shen',0,2],['jie','s_shen',1,3],['san','s_shen',0,4]],duo:[['ma','s_duo',0,0],['ma','s_duo',1,1],['po','s_duo',0,2],['ba','s_duo',0,3]],po:[['gu','s_po',0,0],['ba','s_po',0,1],['shen','s_po',0,2],['bo','s_po',0,3]],san:[['bo','s_san',0,0],['gu','s_san',0,1],['jie','s_san',0,2],['ba','s_san',0,3]]};
+export function*side(B,i){const L_=SIDE[B.id];if(!L_||B.dead)return;const M=memo('s'+B.id,L_.length,2),[w,k,n,si]=L_[M[i%2]];B.set('idle');yield .15;const d=B.bark(k,{who:w,i:n}),gi=B.gs?B.gs.w.indexOf(w):1;if(B.bub)B.bub.g=gi<0?1:gi;if(B.gs)B.gs.talk(w,d+.3);yield*B.hear(.6,.04);B.asd=gi===0?-1:1;B.set('aside');A.sfx('nose',{v:.6});if(B.hp>B.max*.1)B.dmg(B.max*.022,{quiet:1});B.bark('side',{i:si});yield*B.hear(.8,.12);B.set('idle');yield .15}
 // 真心話
 export function*heart(B){const id=B.id,L=B.L,ch=BARK.me['h_'+id];if(!ch||B.dead)return;B.S=null;B.act=null;B.hold=null;B.hmT=1;B.set('heart');if(B.gs)B.gs.calm=1;A.duck(7);yield 1.2;B.bark('heart');yield*B.hear(.5,.3);
  let t=0,pk=-1,ft=0;const S=ch.map(c=>strip(c[0]).replace(/—/g,'')),Z=S.map(s=>Math.min(50,326/wid(s))),Y=()=>[L.PY-8,L.PY+74],hit=(x,y)=>Y().findIndex((q,i)=>Math.abs(y-q)<Z[i]*.5+12&&Math.abs(x-200)<wid(S[i])*Z[i]/2+14);
@@ -18,3 +18,7 @@ export function*heart(B){const id=B.id,L=B.L,ch=BARK.me['h_'+id];if(!ch||B.dead)
   else{B.set('touch');A.sfx('warm');B.warm_=1;B.spd*=.93;B.me=Math.min(B.maxMe,B.me+1);B.say('面子 +1',330,L.H-L.BOT-150,{z:22,c:'#9ff0b0',L:1.4});for(let i=0;i<9;i++)B.part({k(p,u){alpha(1-u,()=>shp(elp(p.x,p.y,5.4,3.6,p.a,6),'#ffd9b0',1.6))},x:B.x+rnd(-90,90),y:L.CY+rnd(20,120),vx:rnd(-14,14),vy:rnd(-60,-24),l:1.7,va:2});B.bark('hr',{i:1});yield*B.hear(.5,.5);if(id==='bo'&&!B.dead){B.hmT=.45;yield*toast(B,{mine:1})}}
   B.o.onHeart&&B.o.onHeart(id,pk)}
  B.hmT=0;if(B.gs)B.gs.calm=0;B.set('idle');yield .35}
+
+// 小對話：他講一句、主角小聲吐槽、他再回一句。記得講過哪些，全部輪完才會重複
+const DK={};const memo=(k,n,c)=>{let d=DK[k];if(!d||d.length<c){const o=[...Array(n).keys()];for(let i=n;i>1;){const j=Math.random()*i--|0;[o[i],o[j]]=[o[j],o[i]]}d=DK[k]=[...(d||[]),...o.filter(x=>!(d||[]).includes(x))]}return d.splice(0,c)};
+export function*gab(B){const id=B.id,C=BARK[id]&&BARK[id].chat;if(!C||B.dead)return;const[i]=memo('c'+id,C.length,1);B.set('idle');yield .12;B.bark('chat',{i});yield*B.hear(.5,.12);if(B.dead)return;B.set('wait');B.bark('c_'+id,{who:'me',i});B.mpT=A.left('me')+.3;yield*B.hear(.4,.1);if(B.dead)return;B.bark('chat2',{i});yield*B.hear(.5,.25);B.set('idle')}

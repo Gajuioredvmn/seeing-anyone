@@ -1,3 +1,4 @@
+import {merge} from './more.js';
 // 全部的字。遊戲和配音共用這一份。
 // 題目：q 原句（有 | 就照 | 分塊），a 改完的句子：[結果, 等級, 對方反應, 反應語氣, {f:1 由對方自己講出來}]
 // 等級：0 自爆　1 閃過　2 頂回去　3 神回
@@ -419,6 +420,7 @@ export const strip = s => s.replace(/[，？！。、]/g, '');
 export const toks = q => q.includes('|') ? q.split('|') : [...q];
 export const plain = q => q.replace(/\|/g, '');
 // 給配音用：把所有句子攤平
+merge(Q, BARK);
 export function allLines() {
   const L = [], add = (id, who, text, tone) => { if (text) L.push({ id, who, text, tone }) };
   for (const [k, v] of Object.entries(Q)) {

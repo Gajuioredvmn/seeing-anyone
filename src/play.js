@@ -83,6 +83,22 @@ const IDLE={
   hold('san',a,1,mix(110,m[0]+16,dk),mix(262,m[1]+122,dk),1,{pose:'grip',under:up(()=>at(0,-6,0,1,IT.soda),G.grip,-.12*dk),ex:174,ey:248});if(cm>0)hold('san',a,0,mix(-112,-26,cm),mix(290,120,cm),cm,{pose:'point',ex:-176,ey:214});
   return{e,a,lean,big:1+cm*.16,seat:[]}},
 };
+// 平常動作的第二套：做兩輪原本的，換一輪這個
+const IT_={gu:3.9,bo:8.4,shen:8.6,duo:6.2,po:7.4,san:8};
+const IDLE2={
+ // 二姑：伸長脖子偷看隔壁桌，看到了一直拍桌
+ gu(u,t){const a=rest('gu',t),k=pul(u,.3,3.3,.35),p=pul(u,1.7,3,.15);hold('gu',a,0,-112,6,k,{pose:'flat',ex:-174,ey:186,dir:.1});if(p>0)a[1].y-=Math.max(0,sn(t*16))*10*p;return{e:{el:1.2,er:1.2,br:.8*k,ya:-.4*k,lx:-.7*k,ti:-.1*k,mc:.5+p*.5,mo:p*.4,sk:.4,lw:.3*(1-p)},a,lean:-.12*k,sh:[-8*k,0],seat:[['seeds',84,308,1],['shells',-14,306,1,8]]}},
+ // 大伯：轉脖子、捶肩膀，再打個酒嗝
+ bo(u,t){const a=rest('bo',t),n=pul(u,.4,2.6,.4),h=pul(u,3,5.6,.4),b=pul(u,6.4,6.9,.08);if(h>0)hold('bo',a,1,-78,mix(290,156,h)+Math.max(0,sn(t*11))*-12*h,h,{pose:'fist',ex:112,ey:236});return{e:{el:.3,er:.3,ba:.2,br:.4+b*.6,mc:-.3,mo:b*.6,mw:.7+.3*(1-b),pu:pul(u,6.05,6.42,.1)*.7,ti:sn(u*2.6)*.24*n+h*.09,ya:sn(u*1.3)*.2*n,red:.12+b*.2},a,lean:b*-.05,sh:[-h*8,-b*14],seat:[['bottle',130,288,.86],['glass',-92,298,1,1]]}},
+ // 嬸嬸：手機放旁邊，撥頭髮、欣賞指甲
+ shen(u,t){const a=rest('shen',t),h=pul(u,.4,3.6,.4),n=pul(u,4.2,7.8,.45);if(h>0)hold('shen',a,0,-(96+sn(t*3)*6),-4+sn(t*3)*10,h,{pose:'relax',ex:-156,ey:182,dir:.3});if(n>0)hold('shen',a,1,64,mix(290,142+sn(t*1.6)*8,n),n,{pose:'spread',ex:144,ey:240,dir:sn(t*1.6)*.35-.1});return{e:{el:.42,er:.42,br:.7,mc:.85,sk:.3,ly:n*.5,lx:n*.4-h*.4,ya:.16*n-.2*h,pi:-.08,ti:.1*n-.08*h,pk:pul(u,6,7,.2)*.7},a,lean:.02,sh:[-6*h,-6*n]}},
+ // 多多：把雞腿當麥克風唱歌
+ duo(u,t){const s=sn(t*5.2),e={hp:t%1.6>.8?1:0,el:1.1,er:1.1,br:.8,mc:.9,mo:.35+.35*Math.abs(sn(t*6)),mw:1.1,ti:s*.16,ya:s*.1,pi:-.08,bl:1.3},l=s*.09,m=mouthAt('duo',e,l),a=rest('duo',t);hold('duo',a,1,m[0]+46,m[1]+52,1,{pose:'grip',ex:128,ey:232,under:up(()=>at(0,-52,-.3,1,()=>IT.leg(1)),G.grip,-.35)});hold('duo',a,0,-(112+s*8),64-s*14,1,{pose:'spread',ex:-134,ey:200,dir:-.2+s*.2});return{e,a,lean:l,sh:[s*7,-s*7],bob:Math.abs(s)*7}},
+ // 姑婆：打瞌睡，頭越來越低，突然驚醒
+ po(u,t){const k=u<4.9?sm(cl(u/3.6)):0,w=pul(u,4.9,6.2,.07),b=sn(u*2)*.03*k,a=rest('po',t);hold('po',a,0,-22,246,1,{pose:'relax',ex:-140,ey:250,dir:.9});hold('po',a,1,w>.1?90:22,w>.1?150:250,1,{pose:w>.1?'spread':'relax',ex:142,ey:248,dir:w>.1?.3:-.9});return{e:{el:w>.1?1.35:mix(.6,.03,k),er:w>.1?1.35:mix(.6,.03,k),br:w,mo:k*(.1+.12*Math.max(0,sn(u*2)))+w*.35,mc:.2,pi:.34*k+b-w*.12,ti:.12*k,lx:w*sn(u*14)*.8},a,lean:.09*k-.08*w,sh:[12*k-14*w,12*k-14*w]}},
+ // 三叔：對著鏡頭擺姿勢、弄帽子
+ san(u,t){const a=rest('san',t),p=pul(u,.3,3.4,.35),h=pul(u,4,7.4,.35),f=Math.floor(u/1.05)%2;if(p>0)hold('san',a,1,f?112:134,f?70:110,p,{pose:f?'thumb':'point',ex:182,ey:212,dir:f?null:-.5});if(h>0)hold('san',a,0,-104+sn(t*5)*4,-34,h,{pose:'pinch',ex:-186,ey:176,dir:.3});return{e:{el:.95,er:f&&p>.5?.06:.95,br:.6,mc:.95,sk:f?.6:-.4,te:p>.5?.7:0,mw:1.12,ti:p*(f?.15:-.13)+h*sn(t*2)*.08,ya:p*(f?-.2:.22),pi:-.05},a,lean:p*(f?.06:-.06),sh:[0,-8*p],big:1+p*.06,seat:[]}},
+};
 // ===== 等你回話：每個人等的樣子不一樣 =====
 const WAIT={
  gu(t){const a=rest('gu',t),e={el:.85,er:1.3,br:.75,ba:.3,mc:.75,sk:.8,lx:-.1,ly:.35,pi:.08,ti:-.12,ya:.16,lw:.3,mo:.05},m=mouthAt('gu',e,.14);hold('gu',a,1,96,18,1,{pose:'open',ex:168,ey:196});a[0].x+=sn(t*9)*2;a[0].y-=Math.max(0,sn(t*9))*5;return{e,a,lean:.16,sh:[0,-8]}},
@@ -101,20 +117,94 @@ const KEYH=[
  (id,t)=>{const p=sn(t*15)*Math.exp(-t*1.1),g=cl(t/.12),a=rest(id,0),S=SW[id];hold(id,a,0,-(48+p*34),150-Math.abs(p)*22,g,{pose:'spread',ex:-(S+40),ey:246,z:1.06+p*.1});hold(id,a,1,56-p*34,164-Math.abs(p)*22,g,{pose:'spread',ex:S+40,ey:246,z:1.06-p*.1});return{e:{el:.1,er:.1,br:.9,ba:-.7,mo:.34+.2*Math.abs(p),wv:t>.9?1:0,mc:-.5,sw:1,ya:p*.5,ti:-.16*g+p*.1,pi:-.12*g,red:.35},a,lean:-.3*g+p*.08,sh:[-10*g,-10*g]}},
  // 轉頭指別人：你聽聽看他講什麼
  (id,t)=>{const g=back(cl(t/.22)),a=rest(id,0),S=SW[id],j=sn(t*13)*5*Math.max(0,1.3-t);hold(id,a,1,mix(80,S+44,g),mix(240,104,g)+j,1,{pose:'point',ex:S+30,ey:226,dir:.75});hold(id,a,0,-70,262,1,{pose:'fist',ex:-(S+36),ey:244});return{e:{el:1.05,er:1.42,br:.45,ba:.6,mo:.62,mw:.86,mc:-.45,nw:.7,ya:.46*g,ti:.12*g,lx:.5,sw:.5,red:.25,sk:-.5},a,lean:.24*g,sh:[0,-8*g]}},
+ // 頭暈：身體晃兩圈
+ (id,t)=>{const k=Math.exp(-t*.9),a=rest(id,0),S=SW[id],x=Math.cos(t*9)*k,y=sn(t*9)*k;hold(id,a,0,-(S+20),236,1,{pose:'flat',ex:-(S+46),ey:236});hold(id,a,1,92+x*8,4+y*6,cl(t/.2),{pose:'relax',ex:S+54,ey:188,dir:-.35});return{e:{dz:t<1.3?1:0,el:1.2,er:.9,br:.5,ba:-.5,mo:.32,mw:.9,mc:-.3,sk:x*.6,ti:x*.24,ya:y*.3,pi:-.05,sw:.6},a,lean:x*.16,sh:[x*8,-x*8]}},
+ // 石化：整個僵住，慢慢歪掉
+ (id,t)=>{const k=sm(cl((t-.45)/1.1)),a=rest(id,0),S=SW[id];hold(id,a,1,S+10,120,cl(t/.1),{pose:'spread',ex:S+48,ey:228});return{e:{el:1.35,er:1.35,ps:.32,br:.9,ba:-.3,mo:.42,mw:.6,mc:-.2,gl:.8,sh:.2,ti:.24*k,ya:.05,sw:.4},a,lean:-.05+.14*k,sh:[-12,-12+k*12]}},
+ // 扶額頭：不敢相信
+ (id,t)=>{const g=back(cl(t/.24)),a=rest(id,0),S=SW[id],n=sn(t*5)*Math.exp(-t*.5);hold(id,a,1,mix(100,52,g),mix(260,-28,g),1,{pose:'flat',ex:S+54,ey:192,dir:-.45});hold(id,a,0,-(S+14),246,1,{pose:'fist',ex:-(S+48),ey:232});return{e:{el:.08,er:.3,ba:-.7,br:.6,mo:.24,te:.7,mc:-.8,red:.4,ya:n*.25,pi:.14*g,ti:-.1*g,nw:.6},a,lean:.08*g,sh:[-4,-14*g]}},
+ // 抱頭蹲：縮成一團再探出來
+ (id,t)=>{const k=key(t,[[0,{d:0}],[.14,{d:1}],[.8,{d:1}],[1.3,{d:.35}]]),a=rest(id,0),S=SW[id];for(const s of[-1,1])hold(id,a,s>0?1:0,s*mix(90,96,k.d),mix(280,-30,k.d),1,{pose:'flat',ex:s*(S+62),ey:180,dir:-s*.4});return{e:{el:t<.8?.05:1.1,er:t<.8?.05:.8,ba:-.9,br:.8,te:t<.8?1:0,mo:t<.8?0:.2,mw:1.1,mc:-.5,sw:1,pi:.2*k.d,sy:1-.08*k.d,lx:t>.9?sn(t*8)*.6:0},a,lean:.04,sh:[-26*k.d,-26*k.d]}},
+ // 抖著手指你：你、你、你
+ (id,t)=>{const a=rest(id,0),S=SW[id],j=sn(t*32)*5;hold(id,a,1,96+j,116,cl(t/.12),{pose:'point',ex:S+48,ey:222,dir:-.25});hold(id,a,0,-6,184,cl(t/.2),{pose:'flat',ex:-(S+36),ey:250,dir:.95});return{e:{el:1.35,er:1.15,ps:.55,ba:.35,br:.7,mo:.22+.22*Math.abs(sn(t*10)),mw:.95,mc:-.6,red:.55,sw:.7,nw:.5,ti:j*.012,ya:.05},a,lean:-.12,sh:[-12,-14]}},
 ];
 const BAN=(t,id)=>flow(id,['angA','angC','angB','angD'],t,{T:2.6,sp:1.1,amp:.9});
 // 拍桌：t0 舉、t1 落；回傳這一格有沒有剛好打到
 const pound=(id,a,i,t,T,o={})=>{const u=((t%T)+T)%T/T,h=u<.34?sm(u/.34):u<.46?1-ei((u-.34)/.12):0,s=i?1:-1,S=SW[id];hold(id,a,i,s*mix(74,S*.9,h),mix(292,o.h||96,h),1,{pose:o.pose||'fist',ex:s*(S+mix(28,52,h)),ey:mix(238,206,h)});return u};
+// ===== 語氣演技：台詞的語氣決定臉和手；同一種情緒有兩種演法，六個人快慢大小也不同 =====
+const EQ={gu:[1.1,1],bo:[.78,.82],shen:[.88,.8],duo:[1.35,1.08],po:[.66,.78],san:[1,1.1],ma:[.7,.7],ba:[.6,.6]};
+const EM={
+ // 嚇到：雙手捧臉／抓胸口往後彈
+ shock(c){const{id,t,v,S,w,vr}=c,k=back(cl(t/.16)),j=sn(t*36)*3*Math.exp(-t*1.6),a=rest(id,0);if(vr){w(a,0,-(S+30),236,{pose:'fist',ex:-(S+46),ey:226});w(a,1,mix(80,8,k),mix(280,180,k)+j,{pose:'flat',ex:S+40,ey:250,dir:-.95})}else for(const s of[-1,1])w(a,s>0?1:0,s*mix(90,104,k)+j,mix(280,44,k),{pose:'flat',ex:s*(S+30),ey:212,dir:-s*.2});return{e:{el:1.42,er:1.42,ps:.45,br:1.1,ba:-.55,mo:.35+v*.5,jd:.8*k,mw:.8,sy:1+.08*Math.exp(-t*5),sx:1-.06*Math.exp(-t*5),sw:.7,gl:.2*Math.exp(-t)},a,lean:-.2*k,sh:[-18*k,-18*k]}},
+ // 慌：兩隻手一直搖、眼睛亂飄
+ flus(c){const{id,t,v,S,w,vr}=c,p=sn(t*13),a=rest(id,0);if(vr){w(a,0,-40+p*8,206,{pose:'fist',ex:-(S+36),ey:248});w(a,1,42+p*8,206,{pose:'fist',ex:S+36,ey:248})}else{w(a,0,-(66+p*26),166+p*12,{pose:'spread',ex:-(S+40),ey:246});w(a,1,66-p*26,166-p*12,{pose:'spread',ex:S+40,ey:246})}return{e:{el:1.2,er:1.05,br:.8,ba:-.75,lx:sn(t*7)*.85,mo:v*.7,mw:1.1,mc:-.25,te:v<.1?.5:0,sw:1,ya:sn(t*5)*.2,ti:p*.05,red:.25,wv:v<.03?.6:0},a,lean:-.06+p*.03,sh:[-10,-10]}},
+ // 心虛：手遮嘴邊、眼睛瞄旁邊
+ guilty(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),e={el:.75,er:.62,br:.55,ba:-.5,lx:t%2.4>1.6?.1:.95,ly:.1,mo:v*.42,mw:.8,mc:.12,sk:.4,sw:1,ya:-.24,ti:.07,pi:.05,red:.2,pk:v<.03&&t%2>1.2?.8:0},m=c.mouth(e,-.05);if(vr){const f=sn(t*9)*5;w(a,0,-14+f,240,{pose:'point',ex:-(S+32),ey:248,dir:.7});w(a,1,14-f,244,{pose:'point',ex:S+32,ey:248,dir:-.7})}else w(a,1,m[0]+52,m[1]+10,{pose:'flat',ex:S+38,ey:228,dir:-.12});return{e,a,lean:-.08,sh:[6,-6]}},
+ // 不好意思：抓後腦杓
+ shy(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),r=sn(t*14)*5;if(vr){w(a,0,-30,214+sn(t*4)*4,{pose:'relax',ex:-(S+32),ey:250,dir:.8});w(a,1,24,220-sn(t*4)*4,{pose:'relax',ex:S+32,ey:250,dir:-.8})}else w(a,1,118+r,-18,{pose:'relax',ex:S+62,ey:172,dir:-.5});return{e:{el:.6,er:.6,hp:v<.05&&t%3>1.8?1:0,br:.5,ba:-.35,ly:.6,lx:-.4,mc:.7,mo:v*.55,bl:1.6,red:.4,pi:.12,ya:-.12,ti:.13},a,lean:.04*sn(t*2),sh:[0,-8]}},
+ // 得意：抬下巴、拍胸脯／豎大拇指
+ proud(c){const{id,t,v,S,w,vr}=c,k=back(cl(t/.3)),a=rest(id,t),b=Math.max(0,sn(t*5))*8;if(vr){w(a,1,S*.9,150-b*.6,{pose:'thumb',ex:S+44,ey:242});w(a,0,-(S*.8),236,{pose:'fist',ex:-(S+52),ey:226})}else w(a,1,20,176-b,{pose:id==='bo'||id==='san'?'fist':'flat',ex:S+42,ey:246,dir:-.95});return{e:{el:.48,er:.62,br:.75,ba:.1,mc:1,sk:.7,mo:v*.6,mw:1.08,pi:-.17*k,ya:.12+sn(t*1.6)*.12,ti:-.07,nw:.55,lx:-.2,ly:.4},a,lean:-.09*k,sh:[-8*k,-8*k]}},
+ // 假客氣：摀嘴笑／手掌往下揮
+ fake(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),e={hp:v>.1||t%2<.9?1:0,el:.42,er:.42,br:.75,mc:1,mo:v*.38,mw:.86,lx:.5,ti:.11+sn(t*9)*.025,pi:-.05,ya:.16,red:.12},m=c.mouth(e,.03),f=pul(t%1.1,.05,.6,.16);if(vr)w(a,1,92+f*16,136+f*34,{pose:'flat',ex:S+46,ey:226,dir:.25+f*.55});else w(a,0,m[0]-4,m[1]+8,{pose:'flat',ex:-(S+44),ey:232});return{e,a,lean:.05,sh:[-3*Math.abs(sn(t*9)),-3*Math.abs(sn(t*9))]}},
+ // 生氣：拍桌／發抖指著你
+ mad(c){const{id,t,v,S,w,vr,B}=c,a=rest(id,0),j=sn(t*38)*2.5;let slam=0;if(vr){w(a,1,84+j,112,{pose:'point',ex:S+48,ey:220,dir:-.3});w(a,0,-84,288,{pose:'fist',ex:-(S+36),ey:234})}else{const u=pound(id,a,1,t+.18,.62,{h:118});w(a,0,-84,288,{pose:'fist',ex:-(S+36),ey:234});slam=u>.45&&u<.53?.8:0}return{e:{el:1.28,er:1.12,ps:.68,ba:1,br:-.05,mo:.1+v*.8,mw:1.15,mc:-.8,te:v<.25?1:.3,red:.6,nw:1,pi:.1,ti:j*.012,sk:-.3},a,lean:.13,sh:[-14,-14],slam}},
+ // 難過：袖子擦眼角／低頭摳桌
+ sad(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),d=sn(t*3);if(vr)w(a,1,62,34+d*4,{pose:'relax',ex:S+40,ey:206,dir:-.35});else{w(a,0,-20,238,{pose:'relax',ex:-(S+28),ey:252,dir:.9});w(a,1,22+d*3,242,{pose:'relax',ex:S+28,ey:252,dir:-.9})}return{e:{el:.5,er:.46,ba:-.95,br:.45,mc:-.6,mo:v*.5,mw:.85,ly:.6,tr:.35,lb:v<.04?.7:0,gl:.25,pi:.17,ti:.09,ya:-.08,nw:.2,bl:1.1},a,lean:.05+Math.max(0,sn(t*11))*.012,sh:[12-Math.max(0,sn(t*11))*4,12-Math.max(0,sn(t*11))*4]}},
+ // 大笑：拍手／拍桌指你
+ laugh(c){const{id,t,v,S,w,vr}=c,p=Math.abs(sn(t*9)),a=rest(id,0);let slam=0;if(vr){const u=pound(id,a,0,t,.46,{pose:'flat',h:190});slam=u>.44&&u<.54?.4:0;w(a,1,S+6+p*6,140-p*8,{pose:'point',ex:S+48,ey:232,dir:-.35})}else{w(a,0,-(16+p*44),196-p*14,{pose:'flat',ex:-(S+34),ey:248,dir:.35});w(a,1,16+p*44,196-p*14,{pose:'flat',ex:S+34,ey:248,dir:-.35})}return{e:{hp:1,mc:1,mo:.35+.3*p+v*.25,mw:1.18,br:.55,td:cl(t-.6)*.9,red:.3,lw:.6,nw:.35,ti:sn(t*4.5)*.12,pi:-.08+p*.08},a,lean:sn(t*4.5)*.07,sh:[-9*p,-9*p],slam,bob:id==='duo'?p*8:0}},
+ // 興奮：雙手握拳抖／高舉
+ joy(c){const{id,t,v,S,w,vr}=c,p=sn(t*15),a=rest(id,0);if(vr){w(a,0,-(S+42),40+p*9,{pose:'spread',ex:-(S+58),ey:194});w(a,1,S+42,40-p*9,{pose:'spread',ex:S+58,ey:194})}else{w(a,0,-46,190+p*8,{pose:'fist',ex:-(S+34),ey:244});w(a,1,46,190-p*8,{pose:'fist',ex:S+34,ey:244})}return{e:{el:1.3,er:1.3,br:.95,mc:1,mo:.15+v*.75,mw:1.18,st:.9,red:.25,bl:1.3,ti:sn(t*6)*.1,pi:-.06},a,lean:.08+sn(t*6)*.04,sh:[-10-p*4,-10+p*4],bob:Math.abs(sn(t*7.5))*(id==='duo'?9:3)}},
+ // 想：摸下巴／兩手抱胸歪頭
+ think(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),e={el:.66,er:1.2,br:.45,ba:.4,sk:.6,mc:-.1,mo:v*.55,mw:.9,lx:.45,ly:-.5,ti:.15,ya:.16,pi:-.03,pk:v<.03?.4:0},m=c.mouth(e,.04);w(a,1,m[0]+22+sn(t*4)*3,m[1]+48,{pose:'relax',ex:S+20,ey:250,dir:-.35});if(vr)w(a,0,S*.42,236,{pose:'rest',ex:-(S+24),ey:250,dir:1.45});return{e,a,lean:.04,sh:[2,-4]}},
+ // 當機：整個人停住，只剩眼睛眨
+ blank(c){const{id,t,v,S,w}=c,a=rest(id,0);w(a,1,70,170,{pose:'relax',ex:S+38,ey:244});const bl=t%1.5>1.36?.05:1.2;return{e:{el:bl,er:bl,ps:.55,br:.7,ba:0,mc:0,mo:.12+v*.4,mw:.55,lx:0,ly:0,wv:t>1&&v<.03?.4:0,ti:.03},a,lean:-.02}},
+ // 嘆氣搖頭：兩手一攤／扶額頭
+ sigh(c){const{id,t,v,S,w,vr}=c,k=sm(cl(t/.5)),a=rest(id,t),n=sn(t*3.6);if(vr)w(a,1,54,-26,{pose:'flat',ex:S+52,ey:196,dir:-.45});else{w(a,0,-(S-26),206-10*k,{pose:'open',ex:-(S+36),ey:250,dir:-.55});w(a,1,S-26,206-10*k,{pose:'open',ex:S+36,ey:250,dir:.55})}return{e:{el:.18,er:.18,ba:-.4,br:.65,mc:-.6,mo:v*.5,mw:.9,ya:n*.22*k,pi:.1,ti:n*.04,nw:.2},a,lean:.02,sh:[-14*k+cl(t-.6)*22,-14*k+cl(t-.6)*22]}},
+ // 講悄悄話：湊過來、手擋在嘴邊／勾手指
+ hint(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),e={el:.85,er:1.15,br:.6,ba:.3,mc:.6,sk:.6,mo:v*.4,mw:.85,lx:sn(t*2.2)*.8,ly:.2,pi:.09,ya:.16,ti:-.1},m=c.mouth(e,.16);w(a,1,m[0]+58,m[1]-2,{pose:'flat',ex:S+34,ey:226,dir:-.08});if(vr)w(a,0,-56,196+Math.max(0,sn(t*7))*-12,{pose:'point',ex:-(S+34),ey:248,dir:.35});return{e,a,lean:.17,sh:[-10,-10],big:1.04}},
+ // 說教：食指一點一點
+ stern(c){const{id,t,v,S,w,vr}=c,p=Math.max(0,sn(t*6.4)),a=rest(id,t);if(vr)w(a,1,46,204+p*22,{pose:'point',ex:S+36,ey:246,dir:-.5});else w(a,1,S-4,104+p*20,{pose:'point',ex:S+46,ey:220,dir:-.12+p*.18});return{e:{el:.62,er:.72,ba:.75,br:.2+p*.3,mc:-.3,mo:v*.62,mw:.95,nw:.4,pi:.1+p*.05,ya:sn(t*1.1)*.1,ti:-.04,lw:.3},a,lean:.09+p*.02,sh:[0,-5]}},
+ // 溫柔：手放心口／伸過來拍拍你
+ tender(c){const{id,t,v,S,w,vr}=c,a=rest(id,t),k=sm(cl(t/.5)),p=Math.max(0,sn(t*4))*8;if(vr)w(a,1,34,270-p,{pose:'flat',ex:S+22,ey:240,dir:-.3,z:1.12});else w(a,1,12,184,{pose:'flat',ex:S+34,ey:250,dir:-.95});return{e:{el:.72,er:.72,hp:v<.04&&t%3>1.9?1:0,ba:-.5,br:.5,mc:.65,mo:v*.5,ly:.12,pi:.05+sn(t*2.2)*.05,ti:.11,red:.12,tr:.1},a,lean:.08*k,sh:[4,2]}},
+ // 想起以前：望著遠方，手在空中畫
+ nost(c){const{id,t,v,S,w}=c,a=rest(id,t);w(a,1,S+24+Math.cos(t*1.6)*20,120+sn(t*1.6)*22,{pose:'open',ex:S+50,ey:226});return{e:{el:.52,er:.52,ba:-.25,br:.7,mc:.35,mo:v*.5,lx:.6,ly:-.8,pi:-.15,ya:.24,ti:.08},a,lean:-.05,sh:[0,-6]}},
+ // 崩潰：抱頭
+ crack(c){const{id,t,v,S,w,vr}=c,j=sn(t*30)*4,a=rest(id,0);for(const s of[-1,1])w(a,s>0?1:0,s*(vr?112:104)+j,vr?-2:-34,{pose:'spread',ex:s*(S+62),ey:178,dir:-s*.35});return{e:{el:t%1.1>.8?.1:1.3,er:t%1.1>.8?.1:1.3,ps:.5,br:.95,ba:-1,mo:.3+v*.65,mw:1.05,mc:-.8,tr:.8,red:.45,wv:.4,sh:.35,ti:sn(t*8)*.13,ya:sn(t*6)*.12},a,lean:sn(t*8)*.05,sh:[-16,-16]}},
+ // 無所謂：聳肩、手一揮
+ shrug(c){const{id,t,v,S,w,vr}=c,f=pul(t%1.7,.2,1,.22),a=rest(id,t);if(vr)w(a,1,S-20+f*24,186-f*26,{pose:'flat',ex:S+46,ey:248,dir:.2+f*.9});else{w(a,0,-(S-16),196-f*22,{pose:'open',ex:-(S+38),ey:250,dir:-.55});w(a,1,S-16,196-f*22,{pose:'open',ex:S+38,ey:250,dir:.55})}return{e:{el:.38,er:.38,br:.6*f+.2,ba:0,mc:-.1,sk:.35,mo:v*.42,mw:.9,lx:-.4,ly:.2,ti:.1*f,ya:-.1},a,lean:-.03,sh:[-20*f,-20*f]}},
+ // 嫌棄：身體往後、手捏鼻子前面搧
+ yuck(c){const{id,t,v,S,w}=c,a=rest(id,t);w(a,1,96+sn(t*16)*14,84,{pose:'flat',ex:S+46,ey:210,dir:sn(t*16)*.35});return{e:{el:.4,er:.55,ba:.45,br:.1,nw:1,mc:-.8,sk:-.8,mo:v*.45,mw:.85,to:v<.03&&t>1?.5:0,ya:-.3,lx:.6,pi:-.08,ti:-.1},a,lean:-.15,sh:[-4,0]}},
+ // 豪氣：拳頭舉高／兩手張開
+ hero(c){const{id,t,v,S,w,vr}=c,k=back(cl(t/.22)),p=sn(t*10)*4*Math.exp(-t*.7),a=rest(id,0);if(vr)for(const s of[-1,1])w(a,s>0?1:0,s*mix(80,S+46,k),mix(270,132,k)+p,{pose:'spread',ex:s*(S+58),ey:226,dir:s*.5});else{w(a,1,mix(90,S+26,k),mix(280,-10,k)+p,{pose:'fist',ex:S+58,ey:180});w(a,0,-(S*.72),240,{pose:'fist',ex:-(S+52),ey:228})}return{e:{el:1.1,er:1.1,ba:.75,br:.4,mc:.35,mo:.2+v*.75,mw:1.2,red:.3,nw:.6,pi:-.1,ti:p*.01},a,lean:.06,sh:[-10,-14*k]}},
+ // 嘴硬：抱胸、頭撇開、偷瞄你
+ stub(c){const{id,t,v,S,w}=c,pk=t%2.6>1.8,a=rest(id,t);w(a,0,46,214,{pose:'rest',ex:-(S+22),ey:246,dir:1.5});w(a,1,-44,230,{pose:'rest',ex:S+22,ey:250,dir:-1.5});return{e:{el:pk?.9:.4,er:pk?.7:.4,ba:.6,br:.25,mc:-.55,pk:v<.04?.7:0,pu:v<.04?.45:0,mo:v*.55,nw:.5,ya:pk?-.12:-.38,lx:pk?.9:-.4,pi:-.09,ti:-.06,red:.25},a,lean:-.06,sh:[-6,-6]}},
+ // 恍然大悟：手指往上一彈／右拳打左掌
+ aha(c){const{id,t,v,S,w,vr}=c,k=back(cl(t/.18)),a=rest(id,0);if(vr){const d=pul(t%.9,.1,.32,.08)*26;w(a,0,-16,226,{pose:'flat',ex:-(S+30),ey:252,dir:1.2});w(a,1,20,180+d,{pose:'fist',ex:S+34,ey:244})}else w(a,1,S+18,mix(260,38,k),{pose:'point',ex:S+48,ey:196,dir:0});return{e:{el:1.35,er:1.35,br:1.05,mc:.6,mo:.12+v*.7,mw:1.05,st:.5,pi:-.1*k+sn(t*6)*.05,ti:.06},a,lean:.05,sh:[-8,-14*k]}},
+ // 調皮：扮鬼臉、手放頭上當角／扭來扭去
+ play(c){const{id,t,v,S,w,vr}=c,p=sn(t*8),a=rest(id,0);if(vr)for(const s of[-1,1])w(a,s>0?1:0,s*(S*.9),200+s*p*12,{pose:'fist',ex:s*(S+40),ey:244});else for(const s of[-1,1])w(a,s>0?1:0,s*108,-16+s*p*6,{pose:'spread',ex:s*(S+58),ey:174,dir:s*(.2+p*.15)});return{e:{el:1.2,er:t%2>1.4?.08:1.25,br:.85,mc:1,sk:p*.6,mo:.1+v*.65,to:v<.04?.8:0,mw:1.15,bl:1.4,lx:p*.5,ti:p*.15,ya:p*.1},a,lean:p*.09,sh:[p*6,-p*6],bob:Math.abs(p)*(id==='duo'?8:3)}},
+ // 催：敲手錶／手指一直敲桌
+ rush(c){const{id,t,v,S,w,vr}=c,p=Math.max(0,sn(t*17)),a=rest(id,t);if(vr)w(a,1,72,286-p*10,{pose:'point',ex:S+28,ey:232,dir:-.35});else{w(a,0,-14,204,{pose:'fist',ex:-(S+30),ey:248,dir:1.25});w(a,1,-30+p*3,182+p*14,{pose:'point',ex:S+22,ey:236,dir:-1.15})}return{e:{el:1.02,er:.72,ba:.5,br:.55,sk:-.5,mc:-.35,mo:v*.65,nw:.35,ya:sn(t*2.4)*.12,ti:sn(t*8)*.04,pi:.07},a,lean:.1,sh:[-3,-3]}},
+ // 佩服：慢慢點頭鼓掌
+ admire(c){const{id,t,v,S,w}=c,p=Math.abs(sn(t*4)),a=rest(id,0);w(a,0,-(14+p*28),210,{pose:'flat',ex:-(S+30),ey:252,dir:.4});w(a,1,14+p*28,206,{pose:'flat',ex:S+30,ey:252,dir:-.4});return{e:{el:.95,er:.95,br:.8,ba:-.15,mc:.35,sk:.2,mo:v*.5,pi:.04+sn(t*3)*.08,ti:-.05,red:.1},a,lean:.03,sh:[2,2]}},
+};
+// 語氣的字 → 哪一種演法；照台詞寫的順序，先出現的優先
+const TAG=[[/崩潰/,'crack'],[/結巴|慌|緊張|著急|^急|亂/,'flus'],[/心虛|尷尬|改口|假笑|乾笑/,'guilty'],[/害羞|不好意思/,'shy'],[/假裝|做作|敷衍|酸/,'fake'],[/得意|炫耀|驕傲|滿意/,'proud'],[/震驚|驚訝|錯愕|驚嚇|嚇|害怕/,'shock'],[/不服氣|嘴硬|理直氣壯|硬撐|嘟嘴|賭氣/,'stub'],[/生氣|激動|不悅|咬牙|憤/,'mad'],[/落寞|難過|哽咽|想哭|委屈|假哭|心痛|失望|愧疚|難受/,'sad'],[/恍然|認出/,'aha'],[/大笑|開心|好笑|取笑|^笑/,'laugh'],[/興奮|熱情|驚喜|亢奮/,'joy'],[/愣|呆|裝傻|沒詞|傻眼|無言/,'blank'],[/沉思|疑|困惑|好奇|試探|質疑/,'think'],[/神祕|八卦/,'hint'],[/嘆|無奈|搖頭|疲|勉強|苦笑/,'sigh'],[/懷念|感慨/,'nost'],[/溫柔|慈祥|感動|欣慰|護著|真誠|投降|關心/,'tender'],[/嚴肅|說教|語重|沉重|認真|沉穩|肯定/,'stern'],[/無所謂|輕描淡寫|輕鬆|裝/,'shrug'],[/嫌棄/,'yuck'],[/豪邁|霸氣|勇敢/,'hero'],[/調皮|天真/,'play'],[/催|不耐|不滿/,'rush'],[/佩服|崇拜/,'admire'],[/大叫|尖叫/,'shock'],[/大喊/,'hero'],[/小聲/,'guilty']];
+export const emoOf=tone=>{if(!tone||/塞滿|重聽/.test(tone))return null;for(const q of tone.split(/[，,]/))for(const[r,n]of TAG)if(r.test(q))return n;return null};
+export function emote(n,id,t,v,B,vr=0){const[z,am]=EQ[id]||[1,1],S=SW[id]||112,k=sm(cl(t/.2));const c={id,t:t*z,v,S,B,vr,w:(a,i,x,y,o)=>hold(id,a,i,x,y,k,o),mouth:(e,l)=>mouthAt(id,e,l)},r=EM[n](c),e=r.e;for(const q of['ya','ti','pi'])if(e[q])e[q]*=am;if(id==='shen'||id==='po')e.mw=(e.mw||1)*.96;r.lean=(r.lean||0)*am+v*.02;return r}
+// 問問題的時候，每一題換一種講法
+const ASK={gu:['','hint','rush','','aha'],bo:['','stern','nost','','stern'],shen:['','fake','proud','','fake'],duo:['','play','joy','think'],po:['','hint','tender',''],san:['','proud','hero','','think']};
+const HAHA={gu:['','laugh'],bo:['','proud'],shen:['','fake','proud'],duo:['','play','laugh'],po:['','laugh'],san:['','laugh','proud']};
 const ST={
- idle:(id,t,v,B)=>IDLE[id](t,B),
+ idle:(id,t,v,B)=>IDLE2[id]&&Math.floor(t/IT_[id])%3===2?IDLE2[id](t%IT_[id],t,B):IDLE[id](t,B),
+ emo(id,t,v,B){const q=B&&B.emo||{n:'think'};return emote(q.n,id,t,v,B,q.vr)},
  wait(id,t,v,B){const q=B&&B.stat?B.stat.q%3:0;if(!q||id==='duo'&&q===1)return WAIT[id](t,B);const a=rest(id,t),S=SW[id];
   // 托著腮看你、敲桌子等不耐煩
   if(q===1){const e={...mood(id,t,3.1),ti:.17,ya:.12+sn(t*.8)*.1,mo:0,lx:sn(t*.8)*.5},m=mouthAt(id,e,.12,34);e.el*=.85;e.er*=.95;hold(id,a,1,m[0]+30,m[1]+4,1,{pose:id==='bo'||id==='san'?'fist':'relax',ex:S*.72,ey:252});return{e,a,lean:.12,sh:[4,-10]}}
   const d=(t*7)%PI,tap=Math.max(0,sn(t*14))*7,look=pul(t%3.2,1.4,2.6,.25);a[1]={...a[1],y:a[1].y-tap*.6,dir:a[1].dir};a[0]={x:36,y:286,ex:-(S+20),ey:226,pose:'rest',dir:1.1};return{e:{...mood(id,t+5,2.7),ya:look*.42,lx:look*.8,pi:.05,ti:-.05+look*.08,mo:0,mc:.1,ba:.4,br:.2+look*.4},a,lean:-.03+look*.05,sh:[0,-tap*.4]}},
- say(id,t,v,B){const q=TR[id],r=flow(id,q.talk,t,{sp:q.sp*(1+v*.25),amp:q.amp}),e={...mood(id,t)};e.ti=(e.ti||0)+sn(t*3.7)*.04+v*.05*sn(t*1.3);e.pi=(e.pi||0)+v*.08;e.br=(e.br||0)+v*.35;e.mw=(e.mw||1)*(1+v*.08);const o=pack(r,e,{lean:.05+v*.05});
+ say(id,t,v,B){const kn=ASK[id]&&B&&B.S&&B.stat?ASK[id][B.stat.q%ASK[id].length]:'';if(kn)return emote(kn,id,B.stT,v,B,B.stat.q>>2&1);const q=TR[id],r=flow(id,q.talk,t,{sp:q.sp*(1+v*.25),amp:q.amp}),e={...mood(id,t)};e.ti=(e.ti||0)+sn(t*3.7)*.04+v*.05*sn(t*1.3);e.pi=(e.pi||0)+v*.08;e.br=(e.br||0)+v*.35;e.mw=(e.mw||1)*(1+v*.08);const o=pack(r,e,{lean:.05+v*.05});
   if(id==='duo')o.bob=v*4;return o},
- hit(id,t,v,B){return KEYH[(B&&B.hv||0)%3](id,t)},
- laugh(id,t,v,B){const q=TR[id],r=clip(q.lau,t*q.ls,{S:SW[id],amp:.95,pitch:.42});shape(id,r.a,t);clear(id,r.a,r.lean*36);const p=Math.abs(sn(t*11)),slap=(t%1.6)>.95;if(slap&&id!=='shen'&&id!=='duo'){const u=pound(id,r.a,1,t,.4,{pose:'flat',h:210});if(u>.44&&u<.54)r.slam=.5}if(id==='shen'){const m=mouthAt('shen',{ya:r.hy,pi:r.hp,ti:r.hr},r.lean);hold('shen',r.a,0,m[0]-2,m[1]+4,1,{pose:'flat',ex:-150,ey:232})}
+ hit(id,t,v,B){return KEYH[(B&&B.hv||0)%KEYH.length](id,t)},
+ laugh(id,t,v,B){const kn=HAHA[id]&&B&&B.stat?HAHA[id][(B.miss||0)%HAHA[id].length]:'';if(kn)return emote(kn,id,t,v,B,(B.miss||0)&1);const q=TR[id],r=clip(q.lau,t*q.ls,{S:SW[id],amp:.95,pitch:.42});shape(id,r.a,t);clear(id,r.a,r.lean*36);const p=Math.abs(sn(t*11)),slap=(t%1.6)>.95;if(slap&&id!=='shen'&&id!=='duo'){const u=pound(id,r.a,1,t,.4,{pose:'flat',h:210});if(u>.44&&u<.54)r.slam=.5}if(id==='shen'){const m=mouthAt('shen',{ya:r.hy,pi:r.hp,ti:r.hr},r.lean);hold('shen',r.a,0,m[0]-2,m[1]+4,1,{pose:'flat',ex:-150,ey:232})}
   const o=pack(r,{hp:1,mc:1,mo:id==='shen'?.3+.2*p:.55+.35*p,mw:1.15,td:cl(t-.5)*(.7+.3*p),lw:.6,red:.22,nw:.3,br:.4,hb:sn(t*22)*.6},{lean:sn(t*11)*.03});o.sh=[r.sh[0]-7*p,r.sh[1]-7*p];o.slam=r.slam;return o},
  inhale(id,t){const k=sm(cl(t/.9)),a=rest(id,0),S=SW[id],j=sn(t*40)*k*2;hold(id,a,0,mix(-90,-(S*.55),k)+j,mix(292,262,k),1,{pose:'fist',ex:-(S+mix(28,56,k)),ey:mix(240,222,k)});hold(id,a,1,mix(90,S*.55,k)-j,mix(292,262,k),1,{pose:'fist',ex:S+mix(28,56,k),ey:mix(240,222,k)});return{e:{el:mix(.6,1.35,k),er:mix(.6,1.35,k),ps:mix(1,.7,k),ba:.9*k,br:.2,mo:.18+k*.22,mw:.6,pi:-.16*k,sx:1+k*.07,sy:1+k*.05,red:.4*k,nw:.6*k,ti:j*.004},a,lean:-.1*k,sh:[-26*k,-26*k]}},
  chew(id,t){const p=sn(t*(id==='po'?5:9)),a=rest(id,t);const e={pu:id==='po'?.7:1,el:1.2,er:.55+.4*sn(t*4),br:.7,ba:-.5,ti:p*.06,sy:1+sn(t*18)*.025,sw:.6,red:.25,ya:sn(t*3)*.2},m=mouthAt(id,e,0);hold(id,a,1,m[0]+30+p*4,m[1]+26,1,{pose:'fist',ex:SW[id]+44,ey:232});hold(id,a,0,-40,196+Math.max(0,sn(t*7))*-22,1,{pose:'fist',ex:-(SW[id]+40),ey:246});return{e,a,lean:p*.05,sh:[-4,-4]}},
