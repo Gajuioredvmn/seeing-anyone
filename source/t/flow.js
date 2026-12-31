@@ -6,7 +6,7 @@ while(n++<60*60*40&&!end){T_.step(1/60);const s=U.scr,c=nm(s);const tag=c+(s&&s.
  else if(c==='Table'){if(E.sv.done){end=1;break}if(s.t>1)press('start')}
  else if(c==='Story'){if(s.t>s.d+.3)s.tap()}
  else if(c==='Tip'){if(s.t>1)s.down()}
- else if(c==='Battle'){if(cur!==s){cur=s;f=mkbot(s,.7)}if(s.forceOpen&&!s.hold&&s.act&&n%60===0){s.down(62,E.L.H-E.L.BOT-72);s.move(120,500);s.move(200,E.L.CY);s.up()}f();if(s.act&&s.act.up&&!s.S&&s.mode==='show'){} }
+ else if(c==='Battle'){if(cur!==s){cur=s;f=mkbot(s,.7)}if(s.forceOpen&&!s.hold&&s.act&&n%60===0){s.down(62,E.L.H-E.L.BOT-72);s.move(120,500);s.move(200,s.L.CY);s.up()}f();if(s.act&&s.act.up&&!s.S&&s.mode==='show'){} }
  else if(c==='Result'){if(s.t>1.5){if(s.w)press('next');else press('retry')}}
  else if(c==='PutBack'){if(!s.st&&s.t>1.5){s.down(s.x,s.y);s.move(134,E.L.PY+20);s.up()}}
  else if(c==='DadCar'){if(s.W&&!s.W.done&&s.W.t>1&&n%20===0){const p=s.W.parts.find(p=>!p.keep&&!p.g);if(p){const P=await import('/src/parts.js');const b=P.PARTS[s.W.c][p.n].b,[X,Y,z]=s.pos();const x=X+((b[0]+b[2])/2-50)*z,y=Y+((b[1]+b[3])/2-50)*z;s.down(x,y);if(!s.p)LOG.push('拆不到 '+s.W.c+p.n);s.move(x,y-60);s.move(x,y-110);s.up()}}}

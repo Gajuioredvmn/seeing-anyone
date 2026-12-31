@@ -5,7 +5,7 @@ window.mkbot=(B,sk)=>{const L=B.L;let plan=null,cd=0;const J=s=>gs()*s,R=()=>(.9
  const tap=(x,y)=>{B.down(x+J(7*(1.4-sk)),y+J(7*(1.4-sk)));B.up(B.ptr.x,B.ptr.y)};
  const drag=(a,b)=>{B.down(a[0],a[1]);for(let i=1;i<=5;i++)B.move(a[0]+(b[0]-a[0])*i/5,a[1]+(b[1]-a[1])*i/5,a[0]+(b[0]-a[0])*(i-1)/5,a[1]+(b[1]-a[1])*(i-1)/5);B.up(b[0],b[1])};
  return()=>{cd-=1/60;const S=B.S,A=B.act;if(cd>0||B.dead)return;
-  if(A&&A.k!==undefined&&A.down&&A.k>.62&&Math.random()<.5){tap(B.x,L.CY+B.dy+B.F.R*B.fs*.2);cd=.18+.2*(1-sk);return}
+  if(A&&A.k!==undefined&&A.down&&A.k>.62&&Math.random()<.5){tap(B.x,B.L.CY+B.dy+B.R*B.fs*.16);cd=.18+.2*(1-sk);return}
   if(S&&(S.st==='live'||S.st==='say')){if(!plan||plan.S!==S){const best=B.best_(S);const rd=(.6+S.q.q.length*.13*(1.65-sk)+(best&&best.k!=='pick'?.45:0))*(1+.3*Math.abs(gs()))+(Math.random()>.45+sk*.55?1+1.6*Math.random():0);plan={S,at:S.t+Math.max(rd,S.dv*(sk>.8?.75:1)),w:Math.random()>.7+.3*sk}}
    const m=S.tm;if(S.who==='bo'&&B.boR&&S.st==='say')return;
    if(m&&m.q){if(plan.rq===undefined)plan.rq=Math.random()<.3*(1-sk)*(m.lv>1?1.2:1);if(plan.rq&&m.qt>.3){plan.rq=0;tap(200,L.PY)}cd=.12+.2*(1-sk);return}else if(m&&m.id==='bo')plan.rq=undefined;
@@ -27,7 +27,7 @@ window.mkbot=(B,sk)=>{const L=B.L;let plan=null,cd=0;const J=s=>gs()*s,R=()=>(.9
   if(A){const r=actBot(B,A,sk,tap,drag);if(r)cd=r}
   else if(B.bowl.length&&!B.bowl.at(-1).h&&(B.open>0||B.shd||B.bowl.at(-1).jk)&&Math.random()<(B.shd||B.bowl.at(-1).jk?.03+.03*sk:.05*sk)){const i=B.bowl.length-1;drag([B.bx(i),L.H-L.BOT-84],[200,L.CY]);cd=.3}
   else if(B.st==='inhale'&&B.balls>0&&Math.random()<.02*sk){drag([62,L.H-L.BOT-72],[200,L.CY]);cd=.5}}};
-window.bot=(k,sk,o={})=>{const {Battle,L}=T_;T_.A.SIM=true;let res=null;const B=new Battle(k,L,{px:.3,mode:o.mode||'story',teach:0,ez:o.ez||0,spd:o.spd||1,heat:o.heat||1,done:w=>{res=w}});B.run(o.flow?o.flow(B):B.story());const f=mkbot(B,sk);let n=0;const N=60*600;while(res===null&&n++<N){B.step(1/60);f()}
+window.bot=(k,sk,o={})=>{const {Battle}=T_,L=T_.BL;T_.A.SIM=true;let res=null;const B=new Battle(k,L,{px:.3,mode:o.mode||'story',teach:0,ez:o.ez||0,spd:o.spd||1,heat:o.heat||1,done:w=>{res=w}});B.run(o.flow?o.flow(B):B.story());const f=mkbot(B,sk);let n=0;const N=60*600;while(res===null&&n++<N){B.step(1/60);f()}
  return{w:res,t:B.t|0,me:B.me,gods:B.gods,best:B.best,q:B.stat.q,ok:B.stat.ok,wr:B.stat.wrong,miss:B.miss,to:n>=N,early:B.stat.early,ch:CHx(k,B),rude:B.stat.rude||0,brk:B.stat.brk||0,pi:B.stat.pi||0,tug:B.stat.tug||0,en:B.stat.en||0,hp:B.hp|0,st:B.st}};
 window.actBot=(B,A,sk,tap,drag)=>{const L=B.L,e=.03+.10*(1-sk);
  if(A.L&&A.tap){const s=A.L.find(s=>s.t>.85+(s.e_=s.e_??gs()*e*1.8));if(s){tap(s.x,s.y);return .1+.1*(1-sk)}return 0}

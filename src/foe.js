@@ -4,6 +4,7 @@ import {EX} from './face.js';
 import {seedp,cup,phone,leg,mega,cane} from './prop.js';
 import {A} from './audio.js';
 import {frame1} from './temper.js';
+import {perform,KNOW} from './play.js';
 const sn=Math.sin,H=(x,y,pose,o={})=>({x,y,pose,...o}),OFF={off:1};
 const chew=(t,a,b)=>({e:{pu:1,el:1.15,er:.5+.4*sn(t*9),br:.6,ba:-.5,ti:sn(t*8)*.05,sy:1+sn(t*16)*.02},a:[a||H(-58,124+sn(t*8)*5,'fist'),b||H(58,124+sn(t*8+1)*5,'fist')]});
 // 每個人：st 狀態 → 樣子
@@ -129,4 +130,4 @@ function act(id,st,t,v,B,r){const k=SW[id]??.7,e={...r.e};let a=r.a,lean=r.lean|
  // 手不蓋住臉：放耳朵邊的手畫在頭後面，其他的往外讓
  a=a.map((h,i)=>{if(h.off||h.pose==='mouth'||h.pose==='pinch'||h.pose==='none'||h.y>=62)return h;const sg=i?1:-1;if((st==='wait'||st==='idle')&&h.pose==='open'&&h.y<20)return{...h,x:sg*Math.max(104,Math.abs(h.x)),behind:1};return Math.abs(h.x)<112?{...h,x:sg*(112+Math.max(0,sg*(e.ya||0))*26)}:h});
  return{...r,e,a,lean}}
-export function poseOf(id,st,t,v,B){const F=FOE[id],P=F.P[st]||F.P.idle;const r=act(id,st,t,v,B,P(t,v,B));if(v>.02&&!r.e.pu&&st!=='chew')r.e={...r.e,mo:Math.max((r.e.mo||0)*.4,v*.95)};return r}
+export function poseOf(id,st,t,v,B){if(KNOW(id))return perform(id,st,t,v,B);const F=FOE[id],P=F.P[st]||F.P.idle;const r=act(id,st,t,v,B,P(t,v,B));if(v>.02&&!r.e.pu&&st!=='chew')r.e={...r.e,mo:Math.max((r.e.mo||0)*.4,v*.95)};return r}

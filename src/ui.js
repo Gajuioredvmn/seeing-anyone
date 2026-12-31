@@ -12,6 +12,7 @@ import {bg,tableTop,table} from './set.js';
 import {DISH,bowl,ball,leg,cup} from './prop.js';
 import {decode} from './battle.js';
 import {CH,chOK,HOT,chili} from './temper.js';
+import {Feast} from './feast.js';
 export const STG=[['gu','冷盤拼盤'],['bo','甕裡乾坤'],['shen','白斬全雞'],['duo','五彩積木糕'],['po','紅線肉圓'],['san','隔海烤魚'],['all','團圓大鍋'],['ma','甜湯圓'],['ba','後車廂的菜']];
 export const ONE=['ma','ba'];
 const W=400;
@@ -21,18 +22,18 @@ export function slip(U,id,s,x,y,w=220,o={}){const h=o.h||54,t=U.t,p=U.press===id
 // 艾仁開口：頭像跳出來，旁邊一句話
 export function popMe(L,x,y,t,s,tt){const k=back(cl(t/.16));if(k<.05)return;const g=D.g,r=62*k;shp(elp(x,y,r,r,0,18),'#e8432a',5,{in(){rays(x,y+8,16,120,16,.08,'#ffb03a',.3,tt*.5)}});clip(elp(x,y,r-3,r-3,0,24),()=>{seedAt(400);person('me',x,y+6,45*k,{e:EX({el:.9,er:1.05,br:.35,mc:.8,mo:A.mouth('me')*.9,ya:.12}),a:[]})});at(x+62,y-58,0,k,()=>{const w=tw(s,27,FK)+34;shp([[4,8],[-22,34],[26,12]],CREAM,4,{pol:1});shp(box(-6,-26,w,46),CREAM,4.2,{pol:1});fill([[8,6],[-10,24],[24,8]],CREAM);tx(s,w/2-6,-3,27,{f:FK})})}
 // ---- 封面 ----
-export class Title{constructor(U){this.U=U;this.t=0;this.st=0;this.w=0;this.f=[['po',130,.0],['shen',262,.0],['bo',70,.0],['san',340,.0],['duo',318,0],['gu',196,0]];this.e=Object.fromEntries(this.f.map(f=>[f[0],EX()]));this.p=[300,700];this.gs=new Guests('none',{...U.L,TY:U.L.H*.52+112},U.px);A.music('title')}
- step(dt){this.t+=dt;if(this.st){this.w+=dt;if(this.w>2.7&&!this.go){this.go=1;this.U.go('table')}}for(const[k]of this.f){this.gs.step(dt/6);const sh=this.st&&this.w>.95;const P=sh?EX({el:1.4,er:1.4,br:1,ba:-.6,mo:.85,mw:.85,sh:.15}):poseOf(k,k==='gu'?'say':'idle',this.t+k.length*3.1+k.charCodeAt(0),k==='gu'?.2+.4*Math.abs(Math.sin(this.t*7)):0,{drunk:0}).e;toward(this.e[k],{...P,lx:sh?0:cl((this.p[0]-200)/200,-1,1)*.5},dt,sh?20:8)}}
+export class Title{constructor(U){this.U=U;this.t=0;this.st=0;this.w=0;this.f=[['po',130,.0],['shen',262,.0],['bo',70,.0],['san',340,.0],['gu',196,0],['duo',322,0]];this.e=Object.fromEntries(this.f.map(f=>[f[0],EX()]));this.p=[300,700];this.gs=new Guests('none',{...U.L,TY:U.L.H*.52+112},U.px);A.music('title')}
+ step(dt){this.t+=dt;if(this.st){this.w+=dt;if(this.w>2.7&&!this.go){this.go=1;this.U.go('table')}}for(const[k]of this.f){this.gs.step(dt/6);if(k==='gu'&&this.ft)this.ft.step(dt);const sh=this.st&&this.w>.95;const PP=poseOf(k,k==='gu'?'say':'idle',this.t+k.length*3.1+k.charCodeAt(0),k==='gu'?.2+.4*Math.abs(Math.sin(this.t*7)):0,{drunk:0}),P=sh?EX({el:1.4,er:1.4,br:1,ba:-.6,mo:.85,mw:.85,sh:.15}):PP.e;if(k==='gu')this.ga=PP.a;toward(this.e[k],{...P,lx:sh?0:cl((this.p[0]-200)/200,-1,1)*.5},dt,sh?20:8)}}
  tileP(i){const L=this.U.L,y=L.TOP+118;return[200+(i-2)*73+(this.st?(i<4?36*eo(this.w*4):0):0),y+Math.sin(this.t*2+i)*3]}
  down(x,y){this.p=[x,y];if(this.st)return;const L=this.U.L;const q=this.tileP(4);if(Math.abs(x-q[0])<48&&Math.abs(y-q[1])<62){this.h=1;A.sfx('pick')}}
  move(x,y){this.p=[x,y]}
  up(){if(this.h&&!this.st){this.h=0;this.st=1;A.sfx('pop');A.sfx('smack2',{at:.3});A.music('');setTimeout(()=>A.say('gu_l0m0',{who:'me',text:'有對象了！'}),60);setTimeout(()=>{A.say('gu_l0r0',{who:'gu',text:'蛤？真的假的！'});A.sfx('gong')},950)}}
  draw(){const U=this.U,L=U.L,g=D.g,t=this.t,H=L.H;g.fillStyle='#d2301d';g.fillRect(0,0,W,H);seedAt(20);rays(200,H*.56,60,900,28,.055,'#e0492e',.25,t*.03);
   const y=H*.52,sh=this.st&&this.w>.95?cl(1-(this.w-.95)*2):0;const R={bo:54,shen:48,po:46,san:52,duo:38,gu:66},dy={bo:-8,shen:-104,po:-100,san:-14,duo:66,gu:20};
-  const who=(F,o)=>lit(U.px,()=>{for(const[k,x]of F){seedAt(k.charCodeAt(0)*40);person(k,x,y+dy[k]-Math.abs(Math.sin(sh*PI*3))*14,R[k],{e:this.e[k],a:k==='gu'?[{x:-112,y:72+Math.sin(t*6)*10,pose:'open'},{x:112,y:110,pose:'pinch'}]:[],br:Math.sin(t*2+x)*2})}},{h:Math.ceil(y+200),y0:y-150,...o});
+  const who=(F,o)=>lit(U.px,()=>{for(const[k,x]of F){seedAt(k.charCodeAt(0)*40);person(k,x,y+dy[k]-Math.abs(Math.sin(sh*PI*3))*14,R[k],{e:this.e[k],a:k==='gu'&&this.ga?[{...this.ga[0],y:Math.max(76,this.ga[0].y)},{...this.ga[1],y:Math.max(190,this.ga[1].y),ey:250}]:[],br:Math.sin(t*2+x)*2})}},{h:Math.ceil(y+200),y0:y-150,now:t,tag:sh>0?t:'ti',hold:.045,...o});
   {let q=g.createRadialGradient(200,y-40,20,200,y-30,330);q.addColorStop(0,'rgba(255,220,130,.62)');q.addColorStop(.45,'rgba(255,170,70,.12)');q.addColorStop(1,'rgba(70,0,12,.62)');g.fillStyle=q;g.fillRect(0,0,W,H)}
   who(this.f.slice(0,2),{key:'1',y0:y-200,h:y+40,cx:200,cy:y-90,hx:200,hy:y-70,r:170});who(this.f.slice(2,4),{key:'2',cx:200,cy:y,hx:240,hy:y,r:260});who(this.f.slice(4),{key:'3',y0:y-90,cx:200,cy:y+20,hx:200,hy:y+20,r:140});
-  const Y=y+116,room=H-L.BOT-Y;tableTop({...L,TY:Y-4,PY:Y+Math.min(170,room*.62)},'all',U.px);this.gs.front();bowl(200,Math.min(H-L.BOT-66,Y+214),.9);
+  const Y=y+116,room=H-L.BOT-Y;const TL={...L,TY:Y-4,PY:Y+Math.min(150,room*.5)};tableTop(TL,'all',U.px);if(!this.ft)this.ft=new Feast('all',TL,U.px);this.ft.draw(1);this.ft.draw(2);this.gs.front();bowl(200,Math.min(H-L.BOT-62,Y+214),.78);
   // 五個大字，「沒」掛不住
   [...'有對象了沒'].forEach((c,i)=>{const[X,Z]=this.tileP(i);if(i<4){tile(c,this.st?'win':'gu',X,Z,72+(this.st?Math.sin(cl(this.w*5)*PI)*16:0),{r:(i-1.5)*.02,v:i})}else{let x=X,yy=Z+4,r=.16+Math.sin(t*3.2)*.09;if(this.h){x=this.p[0];yy=this.p[1]-16;r=0}if(this.st){const q=this.w*1.5;x=X+q*70;yy=Z+q*q*700-q*120;r=q*5}tile(c,'me',x,yy,this.h?80:74,{r,v:2,lift:this.h?16:0})}});
   if(!this.st){const q=this.tileP(4);if(!this.h)shp([[q[0]-10,q[1]+82+Math.sin(t*6)*5],[q[0]+10,q[1]+82+Math.sin(t*6)*5],[q[0]+10,q[1]+66+Math.sin(t*6)*5],[q[0]+20,q[1]+66+Math.sin(t*6)*5],[q[0],q[1]+47+Math.sin(t*6)*5],[q[0]-20,q[1]+66+Math.sin(t*6)*5],[q[0]-10,q[1]+66+Math.sin(t*6)*5]],'#ffe14a',4,{pol:1});at(150,L.TOP+190,-.02,1,()=>{const s='把「沒」夾掉，就開始',w=tw(s,22,F2)+34;shp(box(-w/2,-19,w,38),INK,0,{pol:1});tx(s,0,0,22,{c:'#ffe14a'})})}
@@ -52,8 +53,8 @@ export class Table{constructor(U){this.U=U;this.t=0;const s=U.sv;this.n=STG.leng
  y0(){return this.U.L.TY+(this.sm?74:122)}
  draw(){const U=this.U,L=U.L,g=D.g,t=this.t,i=this.cur,[k,nm]=STG[i],lk=i>U.sv.lv,F=FOE[k]||{},H=L.H;const set=k==='duo'?'hall':k==='ma'?'kitchen':k==='ba'?'station':'table';bg(set,L,{k:k==='all'?'all':k},U.px);
   const id=k==='all'?'gu':k,q=back(cl(this.in/.3));if(lk){alpha(1,()=>{const y=L.CY+(1-q)*160;D.g.save();shp([[200-52,L.TY+60],[200-96,y+90],[200-40,y+66],[200-62,y+10],[200-54,y-44],[200,y-72],[254,y-44],[262,y+10],[240,y+66],[296,y+90],[252,L.TY+60]],'#2a1814',5);D.g.restore();tx('？',200,y,90,{f:F1,c:'#6a3a2a'})})}
-  else if(k==='all'){lit(U.px,()=>[['bo',88,-8,44],['shen',312,-6,42],['duo',44,46,30],['po',356,48,34],['gu',200,0,58]].forEach(([w,x,dy,R])=>{seedAt(w.charCodeAt(0)*30);const P=poseOf(w,'idle',t+x,0,{drunk:0});person(w,x,L.CY+dy+(1-q)*150,R,{e:EX(P.e),a:w==='gu'?P.a:[]})}),{h:Math.ceil(L.TY+70),cx:200,cy:L.CY,hy:L.CY,r:130})}
-  else{const F_=FOE[k]||{R:73};lper(U.px,id,200,L.CY+(1-q)*170,F_.R||73,{e:this.e,a:(this.P&&this.P.a)||[],br:Math.sin(t*2)*2},{h:Math.ceil(L.TY+70),hy:L.CY})}
+  else if(k==='all'){lit(U.px,()=>[['bo',88,-8,44],['shen',312,-6,42],['duo',44,46,30],['po',356,48,34],['gu',200,0,58]].forEach(([w,x,dy,R])=>{seedAt(w.charCodeAt(0)*30);const P=poseOf(w,'idle',t+x,0,{drunk:0});person(w,x,L.CY+dy+(1-q)*150,R,{e:EX(P.e),a:w==='gu'?P.a:[]})}),{key:'q',now:t,tag:k+(this.in<.4?t:''),hold:.031,h:Math.ceil(L.TY+70),cx:200,cy:L.CY,hy:L.CY,r:130})}
+  else{const F_=FOE[k]||{R:73};lper(U.px,id,200,L.CY+(1-q)*170,F_.R||73,{e:this.e,a:(this.P&&this.P.a)||[],br:Math.sin(t*2)*2},{key:'q',now:t,tag:k+(this.in<.4?t:''),hold:.031,h:Math.ceil(L.TY+70),hy:L.CY})}
   const y=this.y0();shp(elp(200,L.TY+350,350,352,0,40),'#4a211a',6,{in(){for(let j=0;j<24;j++)cut([[-10,L.TY+16+j*26],[200,L.TY+26+j*26],[410,L.TY+14+j*26]],5,j%2?'#5f2d20':'#331510',.3,.3)}});
   // 轉盤
   g.fillStyle='#00000055';g.beginPath();g.ellipse(204,y+22,176,72,0,0,TAU);g.fill();shp(elp(200,y+10,172,68,0,30),'#8a4a24',5);shp(elp(200,y,172,68,0,30),'#c98a4a',4.4,{in(){for(let j=0;j<10;j++){g.strokeStyle='#a86a30';g.lineWidth=2;g.beginPath();g.ellipse(200,y,20+j*17,8+j*6.6,0,0,TAU);g.stroke()}}});for(let j=0;j<18;j++){const a=j/18*TAU-this.a/9*TAU;curl(200+Math.cos(a)*156,y+Math.sin(a)*60,8,1,2.6,'#8a3a1a',a,1.1)}

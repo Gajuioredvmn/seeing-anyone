@@ -1,7 +1,9 @@
 // 人：身體、衣服花紋、手臂、手勢
 import {D,INK,PAPER,RED,GOLD,TEAL,PINK,NAVY,CREAM,PI,TAU,cl,mix,at,shp,cut,elp,dot,clip,smp,curl,hat,box,mc,tx,fill,F2,alpha,seedAt} from './ink.js';
 import {head,LK,EX,E0} from './face.js';
-import {arm} from './hand.js';
+import {arm,hand} from './hand.js';
+// 頭身比：HS 頭相對身體、HZ 手的大小。小孩頭本來就比較大
+export const HS=id=>id==='duo'?.98:id==='shen'||id==='po'?.8:.82;const HZ=id=>id==='duo'?1.42:1.72;
 let cull=230;
 const peony=(x,y,s,c,c2=GOLD)=>at(x,y,0,s,()=>{for(let i=0;i<6;i++){const a=i/6*TAU;shp(elp(Math.cos(a)*10,Math.sin(a)*10,8.5,8.5,0,7),c,2)}shp(elp(0,0,7,7,0,7),mc(c,'#ffffff',.35),2);dot(0,0,3,3,c2)});
 const leaf=(x,y,r,s,c)=>at(x,y,r,s,()=>{shp([[0,0],[9,-7],[22,0],[9,7]],c,2);cut([[2,0],[19,0]],1.6,CREAM)});
@@ -21,24 +23,28 @@ export const WEAR={
  gong:{sw:112,c:'#7d8a8c',c2:'#4c5759',trim:CREAM,aw:34,w(){hat(-130,130,9,0,24,300,.03,2,'#98a5a6')},neck(){shp([[-32,76],[-36,98],[0,108],[36,98],[32,76],[0,86]],CREAM,3.2);cut([[0,108],[0,330]],3.4,INK,.8,.8);for(let i=0;i<4;i++)cut([[-15,128+i*34],[15,128+i*34]],6,INK,.6,.6)}},
  wang:{sw:110,c:'#c96a7c',c2:'#8c3d50',trim:CREAM,aw:34,w(){G((x,y)=>peony(x,y,.55,CREAM,GOLD),7,6,46,40,-140,126)},neck(){shp([[-34,76],[0,120],[34,76],[0,88]],CREAM,3)}},
 };
+// 袖子上的花
+const MOT={gu:i=>peony(0,0,.95,i?'#f3c04a':'#ef8f9a',CREAM),shen:()=>curl(0,0,12,1,2.8,GOLD,0,1.3),duo:()=>{for(const[a,b]of[[-10,-10],[10,6]])dot(a,b,4.5,4.5,'#f0a63a')},po:()=>{shp(elp(0,0,15,15,0,9),'#6e2232',2.2,{c:GOLD});tx('壽',0,0,16,{c:GOLD})},san:i=>{for(let k=0;k<5;k++)leaf(0,0,-PI/2+(k-2)*.5,.95,i?'#f3c04a':'#2f8f78')}};
 const PT={me:'#3b4152',ba:'#5a4a38',ma:'#5d4a52',jie:'#2a2a38',wang:'#4a4a5e'};
 // 人物本體；p＝{e 表情, a 左右手 [{x,y,pose,...}], dy 呼吸}，座標是頭半徑 100 的單位
-export function body(id,x,y,R,p){const w=WEAR[id],k=R/100,b=p.br||0,lean=p.lean||0;at(x,y,0,k,()=>{cull=p.long?900:230;const S=w.sw,up=(id==='duo'?-8:0)+b,LB=p.long?(id==='duo'?262:900):360;if(p.long&&id==='duo'){for(const s of[-1,1]){shp([[s*8,250],[s*58,250],[s*52,346],[s*12,346]],'#3f6f9a',4.2,{pol:1});shp([[s*6,342],[s*54,342],[s*70,362],[s*66,374],[s*6,374]],'#f0a63a',4.2);cut([[s*10,364],[s*64,364]],3,CREAM,.6,.6)}}
+export function body(id,x,y,R,p){const w=WEAR[id],k=R/100,b=p.br||0,lean=p.lean||0;at(x,y,0,k,()=>{cull=p.long?900:230;const S=w.sw,sh=p.sh||[0,0],up=(id==='duo'?-8:0)+b,LB=p.long?(id==='duo'?262:900):360;if(p.long&&id==='duo'){for(const s of[-1,1]){shp([[s*8,250],[s*58,250],[s*52,346],[s*12,346]],'#3f6f9a',4.2,{pol:1});shp([[s*6,342],[s*54,342],[s*70,362],[s*66,374],[s*6,374]],'#f0a63a',4.2);cut([[s*10,364],[s*64,364]],3,CREAM,.6,.6)}}
   const ST=p.long&&id!=='duo',HB=id==='ma'?374:352;if(ST){cull=350;const pt=PT[id]||'#3b4152';for(const s of[-1,1])shp([[s*2,320],[s*S*.9,320],[s*S*.84,560],[s*S*.8,900],[s*16,900],[s*10,440]],pt,4.4,{st:40,in(){cut([[s*S*.42,360],[s*S*.45,880]],3,'#00000055',.9,.9);cut([[s*20,372],[s*44,392]],3,'#00000066',1,0)}})}
-  const T=(ST?[[-30,60],[-36,84+up],[-S*.6,98+up],[-S*.9,118+up],[-S*1.02,160+up],[-S*.95,240],[-S*.98,HB-34],[-S*.93,HB-3],[-S*.5,HB+2],[S*.5,HB+2],[S*.93,HB-3],[S*.98,HB-34],[S*.95,240],[S*1.02,160+up],[S*.9,118+up],[S*.6,98+up],[36,84+up],[30,60]]:[[-30,60],[-36,84+up],[-S*.62,100+up],[-S,124+up],[-S-14,176],[-S-10,LB],[S+10,LB],[S+14,176],[S,124+up],[S*.62,100+up],[36,84+up],[30,60]]).map(q=>[q[0]+lean*Math.max(0,360-q[1])*.12,q[1]]);
+  const T=(ST?[[-30,60],[-36,84+up],[-S*.6,98+up],[-S*.9,118+up],[-S*1.02,160+up],[-S*.95,240],[-S*.98,HB-34],[-S*.93,HB-3],[-S*.5,HB+2],[S*.5,HB+2],[S*.93,HB-3],[S*.98,HB-34],[S*.95,240],[S*1.02,160+up],[S*.9,118+up],[S*.6,98+up],[36,84+up],[30,60]]:[[-29,60],[-34,86+up],[-S*.5,103+up+sh[0]*.6],[-S*.88,118+up+sh[0]],[-S*1.04,146+up+sh[0]],[-S*.98,210],[-S*.86,LB],[S*.86,LB],[S*.98,210],[S*1.04,146+up+sh[1]],[S*.88,118+up+sh[1]],[S*.5,103+up+sh[1]*.6],[34,86+up],[29,60]]).map(q=>[q[0]+lean*Math.max(0,360-q[1])*.12,q[1]]);
   shp(T,w.c,4.4,{st:p.long&&!ST?60:16,in(){at(0,up,0,1,()=>w.w());if(ST&&(id==='me'||id==='ba')){fill([[-S-9,HB-24],[S+9,HB-24],[S+9,HB+4],[-S-9,HB+4]],w.c2);for(let i=-9;i<10;i++)cut([[i*S/9,HB-20],[i*S/9,HB]],2.4,INK,.5,.5)}if(ST&&id==='jie'){cut([[0,206],[4,HB]],4,INK,.8,.8);for(let i=0;i<2;i++)shp(elp(12,240+i*40,5,5,0,7),'#8f8fa4',2)}const g=D.g;alpha(.5,()=>fill([[S*.55,90],[S*.7,200],[S*.45,LB],[S+40,LB],[S+40,90]],w.c2));for(let i=0;i<8;i++)cut([[S*.62,130+i*28],[S*.34,136+i*28]],4,w.c2,1,0)}});
   // 脖子
   const n=[[-29,52],[-31,92+up],[0,104+up],[31,92+up],[29,52]].map(q=>[q[0]+(q[1]<80?Math.sin(p.e.ya)*14:0)+lean*(360-q[1])*.12,q[1]]);shp(n,mc(LK[id].sk,'#8a3b28',.3),3.6);
   at(0,up,0,1,()=>{const g=D.g;g.save();g.translate(lean*31,0);w.neck&&w.neck();g.restore()})});
   if(p.hold)p.hold();
 }
-export function person(id,x,y,R,p){const k=R/100,e=p.e,w=WEAR[id],L=LK[id];body(id,x,y,R,p);
- const one=(a,i)=>{if(!a||a.off)return;const s=i?1:-1;at(x,y,0,k,()=>{const S=w.sw,sx=s*(S-13)+(p.lean||0)*28,sy=138+(p.br||0),low=a.y>190,r=arm(sx,sy,a.x,a.y,{ex:a.ex??(low?mix(sx,a.x,.45)+s*16:s*(S+7)+(p.lean||0)*18),ey:a.ey??(low?mix(sy,a.y,.5)+16:Math.max(218,a.y+70)),sd:s,c:w.shirt||w.c,c2:w.shirt?'#b9ad92':w.c2,trim:w.trim||0,sk:L.sk,w:w.aw,hs:(w.hs||1)*(a.hs||1.16),pose:a.pose,m:a.m??(i===1),wrist:a.wrist,nail:w.nail,bangle:i===0&&w.bangle,cuff:w.short?.3:.8,under:a.under,over:a.over});a.out=r})};
- const A=p.a||[];
+export function person(id,x,y,R,p){const k=R/100,e=p.e,w=WEAR[id],L=LK[id];
+ const one=(a,i)=>{if(!a||a.off)return;const s=i?1:-1;at(x,y,0,k,()=>{const S=w.sw,sx=s*(S-15)+(p.lean||0)*28,sy=140+(p.br||0)+((p.sh||[])[i]||0),low=a.y>190,r=arm(sx,sy,a.x,a.y,{ex:a.ex??(low?mix(sx,a.x,.45)+s*16:s*(S+16)+(p.lean||0)*18),ey:a.ey??(low?mix(sy,a.y,.5)+16:Math.max(218,a.y+70)),sd:s,c:w.shirt||w.c,c2:w.shirt?'#b9ad92':w.c2,trim:w.trim||0,sk:L.sk,dk:mc(L.sk,'#a5432f',.26),mot:MOT[id],vest:id==='bo'&&w.c,dir:a.dir,w:w.aw*1.32,hs:HZ(id)*(a.z||1),pose:a.pose,m:a.m??(i===1),wrist:a.wrist,nail:w.nail,bangle:i===0&&w.bangle,cuff:w.short?.3:.8,under:a.under,over:a.over});a.out=r})};
+ const A=p.a||[],PT_=p.part;if(PT_!=='arms'){body(id,x,y,R,p);
  if(A[0]&&A[0].behind)one(A[0],0);if(A[1]&&A[1].behind)one(A[1],1);
- head(id,x+(p.lean||0)*36*k,y+(p.br||0)*k*.6,R*(p.hs||1),e,{over:p.over});
- if(p.mid)at(x,y,0,k,p.mid);if(A[0]&&!A[0].behind)one(A[0],0);if(A[1]&&!A[1].behind)one(A[1],1)}
+ head(id,x+(p.lean||0)*36*k,y+(p.br||0)*k*.6,R*HS(id)*(p.hs||1),e,{over:p.over})}
+ 
+ if(p.mid&&PT_!=='arms')at(x,y,0,k,()=>p.mid(e,p.lean));if(PT_==='body')return;if(A[0]&&!A[0].behind)one(A[0],0);if(A[1]&&!A[1].behind)one(A[1],1);if(p.mid2){at(x,y,0,k,p.mid2);for(const[i,a]of A.entries())if(a.out)at(x,y,0,k,()=>at(a.out.x,a.out.y,a.out.a,1,()=>hand(a.pose||'open',L.sk,(w.hs||1)*HZ(id)*(a.z||1),{m:i===1,nail:w.nail,dk:mc(L.sk,'#a5432f',.26)})))}if(p.top)at(x,y,0,k,p.top)}
 import {lit} from './light.js';
 // 打過燈的人
 export const lper=(px,id,x,y,R,P,o={})=>lit(px,()=>{seedAt(100);person(id,x,y,R,P)},{h:o.h,cx:x,cy:y+6,hx:o.hx??x,hy:o.hy??y,r:R*1.15,...o});
+
 export {peony,leaf};

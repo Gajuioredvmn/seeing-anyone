@@ -20,5 +20,5 @@ export class Guests{constructor(k,L,px){this.k=k;this.L=L;this.px=px;this.w=WHO[
  // 桌邊的人
  draw(hide){const L=this.L,t=this.t;[-1,1].forEach((s,i)=>{const id=this.w[i];if(!id||id===hide)return;let st=this.r>0?this.rs:(t*.5+i*1.7)%5<1?'g':Math.sin(t*5+i*2)>0&&(t*.2+i*.5)%1<.55?'n2':'n';const y=L.CY-8+Math.sin(t*(this.r>0&&st==='l'?16:1.7)+i*2)*(this.r>0?2.4:1.2),x=s<0?14:386;D.g.drawImage(face(id,st,s,this.px),x-80,y,GW,GH)})}
  // 前景：熱氣、金粉
- front(){const L=this.L,t=this.t,y=L.TY+18;for(let i=0;i<4;i++){const u=(t*.32+i*.25)%1;alpha(Math.sin(u*PI)*.42,()=>curl(166+i*23+Math.sin(t+i)*4,y-u*58,9+u*12,i%2?1:-1,3.6+u*2,'#fff2dc',PI/2,1.05))}for(const m of this.m)alpha(.25+.35*Math.sin(t*1.7+m[3])**2,()=>dot(m[0],L.TOP+50+m[1],1.5*m[2],1.5*m[2],'#ffd46a'))}
+ front(){const L=this.L,t=this.t,y=L.TY+18;for(const m of this.m)alpha(.25+.35*Math.sin(t*1.7+m[3])**2,()=>dot(m[0],L.TOP+50+m[1],1.5*m[2],1.5*m[2],'#ffd46a'))}
 }
