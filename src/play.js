@@ -192,8 +192,8 @@ const TAG=[[/崩潰/,'crack'],[/結巴|慌|緊張|著急|^急|亂/,'flus'],[/心
 export const emoOf=tone=>{if(!tone||/塞滿|重聽/.test(tone))return null;for(const q of tone.split(/[，,]/))for(const[r,n]of TAG)if(r.test(q))return n;return null};
 export function emote(n,id,t,v,B,vr=0){const[z,am]=EQ[id]||[1,1],S=SW[id]||112,k=sm(cl(t/.2));const c={id,t:t*z,v,S,B,vr,w:(a,i,x,y,o)=>hold(id,a,i,x,y,k,o),mouth:(e,l)=>mouthAt(id,e,l)},r=EM[n](c),e=r.e;for(const q of['ya','ti','pi'])if(e[q])e[q]*=am;if(id==='shen'||id==='po')e.mw=(e.mw||1)*.96;r.lean=(r.lean||0)*am+v*.02;return r}
 // 問問題的時候，每一題換一種講法
-const ASK={gu:['','hint','rush','','aha'],bo:['','stern','nost','','stern'],shen:['','fake','proud','','fake'],duo:['','play','joy','think'],po:['','hint','tender',''],san:['','proud','hero','','think']};
-const HAHA={gu:['','laugh'],bo:['','proud'],shen:['','fake','proud'],duo:['','play','laugh'],po:['','laugh'],san:['','laugh','proud']};
+const ASK={gu:['','','hint','','','rush'],bo:['','','stern','','','nost'],shen:['','','fake','','','proud'],duo:['','','play','','','joy'],po:['','','hint','','','tender'],san:['','','proud','','','hero']};
+const HAHA={gu:['','','laugh'],bo:['','','proud'],shen:['','','fake'],duo:['','','play'],po:['','','laugh'],san:['','','laugh']};
 const ST={
  idle:(id,t,v,B)=>IDLE2[id]&&Math.floor(t/IT_[id])%3===2?IDLE2[id](t%IT_[id],t,B):IDLE[id](t,B),
  emo(id,t,v,B){const q=B&&B.emo||{n:'think'};return emote(q.n,id,t,v,B,q.vr)},

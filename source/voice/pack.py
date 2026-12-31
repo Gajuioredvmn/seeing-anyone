@@ -1,5 +1,5 @@
 # 挑最好的一次、修頭尾、統一音量、嘴型；依關卡合成 mp3
-import sys,json,os,subprocess,re,numpy as np,soundfile as sf; sys.path.insert(0,'/home/claude/g/voice'); import vt,align,loud
+import sys,json,os,subprocess,re,numpy as np,soundfile as sf; sys.path.insert(0,'/home/claude/g/voice'); import vt,align,loud,snap
 from collections import defaultdict
 O='/home/claude/vo/out/'; J=json.load(open(O+'log.json')); W=defaultdict(list); V={}; miss=[]; bad=[]; SR=32000
 ME={'gu_l0m0','gu_l0r0'}
@@ -36,10 +36,11 @@ tot=0
 for w,L in W.items():
     Y=[];p=0
     for x,s,n in L:
-        y,sr=sf.read(f"{O}{x['id']}_{s}.wav",dtype='float32'); y=y if y.ndim==1 else y.mean(1); m=vt.meas(y,sr); a=max(0,int((m['on']-.05)*sr)); b=min(len(y),int((m['off']+.12)*sr)); y=y[a:b]
+        y,sr=sf.read(f"{O}{x['id']}_{s}.wav",dtype='float32'); y=y if y.ndim==1 else y.mean(1); m=vt.meas(y,sr); a=max(0,int((m['on']-.05)*sr)); b=min(len(y),int((m['off']+.07)*sr)); y=snap.snap(y[a:b],sr,x)
         r=n/max(.2,len(y)/sr); at=1.0; lo={'po':2.9,'ba':2.2,'gong':2.6,'ma':3.0,'bo':3.0}.get(x['who'],3.5)
         if n>4 and r<lo: at=min(1.2,lo/r)
         if r>7.4 and n>3: at=max(.86,7.4/r)
+        at*=1 if y is None or re.search('哽咽|落寞|真心|內心|溫柔|獨白|感動|慢慢',x['tone']) else snap.FAST.get(x['who'],1); at=min(at,1.25)
         sf.write('/tmp/pk.wav',y,sr); out=subprocess.run(f'ffmpeg -v error -i /tmp/pk.wav -af "highpass=f=70,atempo={at:.3f}" -ar {SR} -ac 1 -f f32le -',shell=True,capture_output=True).stdout; y=np.frombuffer(out,'f4').copy()
         y=loud.voc(y,SR,x['who'],bool(re.search('小聲|輕聲|氣音|悄悄',x['tone'])))
         k=min(200,len(y)//4); y[:k]*=np.linspace(0,1,k); y[-k*4:]*=np.linspace(1,0,k*4)

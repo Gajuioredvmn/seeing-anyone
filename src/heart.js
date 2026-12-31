@@ -21,4 +21,4 @@ export function*heart(B){const id=B.id,L=B.L,ch=BARK.me['h_'+id];if(!ch||B.dead)
 
 // 小對話：他講一句、主角小聲吐槽、他再回一句。記得講過哪些，全部輪完才會重複
 const DK={};const memo=(k,n,c)=>{let d=DK[k];if(!d||d.length<c){const o=[...Array(n).keys()];for(let i=n;i>1;){const j=Math.random()*i--|0;[o[i],o[j]]=[o[j],o[i]]}d=DK[k]=[...(d||[]),...o.filter(x=>!(d||[]).includes(x))]}return d.splice(0,c)};
-export function*gab(B){const id=B.id,C=BARK[id]&&BARK[id].chat;if(!C||B.dead)return;const[i]=memo('c'+id,C.length,1);B.set('idle');yield .12;B.bark('chat',{i});yield*B.hear(.5,.12);if(B.dead)return;B.set('wait');B.bark('c_'+id,{who:'me',i});B.mpT=A.left('me')+.3;yield*B.hear(.4,.1);if(B.dead)return;B.bark('chat2',{i});yield*B.hear(.5,.25);B.set('idle')}
+export function*gab(B){const id=B.id,C=BARK[id]&&BARK[id].chat;if(!C||B.dead)return;const[i]=memo('c'+id,C.length,1),b=BARK[id].chat2[i][0];B.set('idle');B.bark('chat',{i});yield*B.hear(.4,.02);if(B.dead)return;B.set('wait');B.bark('c_'+id,{who:'me',i});B.mpT=A.left('me')+.3;yield*B.hear(.3,/^…/.test(b)?.42:.04);if(B.dead)return;B.bark('chat2',{i});yield*B.hear(.4,.1);B.set('idle')}
