@@ -1,5 +1,5 @@
 // 人：身體、衣服花紋、手臂、手勢
-import {D,INK,PAPER,RED,GOLD,TEAL,PINK,NAVY,CREAM,PI,TAU,cl,mix,at,shp,cut,elp,dot,clip,smp,curl,hat,box,mc,tx,fill,F2,alpha,seedAt,blob} from './ink.js';
+import {D,INK,PAPER,RED,GOLD,TEAL,PINK,NAVY,CREAM,PI,TAU,cl,mix,at,shp,cut,elp,dot,clip,smp,curl,hat,box,mc,tx,fill,F2,alpha,seedAt,blob,sm} from './ink.js';
 import {head,LK,EX,E0} from './face.js';
 import {arm,hand} from './hand.js';
 // 頭身比：HS 頭相對身體、HZ 手的大小。小孩頭本來就比較大
@@ -44,6 +44,21 @@ export function person(id,x,y,R,p){const k=R/100,e=p.e,w=WEAR[id],L=LK[id];
  
  if(p.mid&&PT_!=='arms')at(x,y,0,k,()=>p.mid(e,p.lean));if(PT_==='body')return;if(A[0]&&!A[0].behind)one(A[0],0);if(A[1]&&!A[1].behind)one(A[1],1);if(p.mid2){at(x,y,0,k,p.mid2);for(const[i,a]of A.entries())if(a.out)at(x,y,0,k,()=>at(a.out.x,a.out.y,a.out.a,1,()=>hand(a.pose||'open',L.sk,(w.hs||1)*HZ(id)*(a.z||1),{m:i===1,nail:w.nail,dk:mc(L.sk,'#a5432f',.26)})))}if(p.top)at(x,y,0,k,p.top)}
 import {lit} from './light.js';
+// 越過桌子趴過來：腰留在桌子後面不動，肩膀往前壓低，兩隻手撐在桌上，頭最靠近你。
+// q 0 坐著 → 1 臉貼過來；W＝{y 桌緣, R 坐著時的大小, sy0 坐著時肩膀高度}
+export function leanOver(id,x,hy,Rh,q,W,p){const w=WEAR[id],r=W.R/100,k=Rh/100,e=p.e,L=LK[id],S=w.sw*r,n=sm(q),sy=mix(W.sy0,hy+4*k,n),rx=S*mix(1,1.36,n),ry=mix(30,58,n)*r*mix(1,1.3,n),wx=x-(p.lean||0)*10,wr=S*.86,g=D.g,P=[];
+ // 上緣：從腰（桌緣後面）到肩膀，包成一整塊背
+ const top=Math.min(W.y-16*r,sy-ry),pts=[];for(let i=0;i<20;i++){const a=i/20*TAU;pts.push([x+Math.cos(a)*rx,sy+Math.sin(a)*ry*(Math.sin(a)>0?.8:1)])}for(const[a,b]of[[-wr,W.y+3],[wr,W.y+3],[-wr*.98,Math.min(W.y-6,W.y-30*r*n)],[wr*.98,Math.min(W.y-6,W.y-30*r*n)]])pts.push([wx+a,b]);
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of pts){while(lo.length>1&&cr(lo.at(-2),lo.at(-1),q)<=0)lo.pop();lo.push(q)}for(const q of[...pts].reverse()){while(up.length>1&&cr(up.at(-2),up.at(-1),q)<=0)up.pop();up.push(q)}const H=[...lo.slice(0,-1),...up.slice(0,-1)];
+ // 壓在桌上的影子
+ if(sy>W.y){g.save();g.beginPath();g.rect(-40,W.y+4,480,900);g.clip();blob(x+10,sy+ry*.9,rx*1.12,ry*1.1,'rgba(30,4,12,.55)');g.restore()}
+ const kk=r*mix(1,1.36,n),lx=[-1,1].map(s=>x+s*rx*.9),hyb=Math.min(mix(W.y+30*r,hy+92*k,n),W.max),hx=[-1,1].map(s=>x+s*mix(96*r,Math.min(176,rx*1.16),n));
+ shp(H,w.c,4.6,{v:0,st:12,in(){at(x,mix(W.sy0-124*r,Math.max(W.y,sy)-150*kk,n),0,kk,()=>w.w());const G=g.createLinearGradient(x-rx,0,x+rx,0);G.addColorStop(0,'rgba(70,6,38,.4)');G.addColorStop(.2,'rgba(255,238,200,.16)');G.addColorStop(.42,'rgba(255,240,205,.2)');G.addColorStop(.7,'rgba(66,6,38,.12)');G.addColorStop(1,'rgba(60,4,34,.55)');g.fillStyle=G;g.fillRect(x-rx-60,top-60,rx*2+120,700);const V=g.createLinearGradient(0,top,0,sy+ry);V.addColorStop(0,`rgba(50,4,30,${.5*n})`);V.addColorStop(.6,'rgba(50,4,30,0)');g.fillStyle=V;g.fillRect(x-rx-60,top-60,rx*2+120,700);blob(x+12,hy+20*k,86*k,92*k,`rgba(50,4,30,${.3+.3*n})`)}});
+ for(const i of[0,1]){const s=i?1:-1;at(lx[i],sy,0,kk,()=>arm(0,0,(hx[i]-lx[i])/kk,(hyb-sy)/kk,{ex:s*mix(34,30,n),ey:Math.max(20,(hyb-sy)/kk*.5),sd:s,c:w.shirt||w.c,c2:w.shirt?'#b9ad92':w.c2,trim:w.trim||0,sk:L.sk,dk:mc(L.sk,'#a5432f',.26),mot:MOT[id],w:w.aw*1.32,hs:HZ(id)*mix(1,1.08,n),pose:'rest',m:i===1,nail:w.nail,bangle:i===0&&w.bangle,cuff:w.short?.3:.8}))}
+ // 脖子和項鍊跟著頭垂下來
+ at(x,hy,0,k,()=>{if(n<.75){const c=(sy-hy)/k;shp([[-29,40],[-33,Math.max(60,c-6)],[0,Math.max(70,c+8)],[33,Math.max(60,c-6)],[29,40]],mc(L.sk,'#8a3b28',.2),3.6)}D.g.translate(0,-38*n);w.neck&&w.neck()});
+ head(id,x+(p.lean||0)*20*k,hy,Rh*HS(id),e,{over:p.over})}
+
 // 打過燈的人
 export const lper=(px,id,x,y,R,P,o={})=>lit(px,()=>{seedAt(100);person(id,x,y,R,P)},{h:o.h,cx:x,cy:y+6,hx:o.hx??x,hy:o.hy??y,r:R*1.15,...o});
 

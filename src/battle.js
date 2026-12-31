@@ -5,7 +5,7 @@ import {A} from './audio.js';
 import {FOE,poseOf} from './foe.js';
 import {lit,held} from './light.js';
 import {Guests} from './guest.js';
-import {person} from './fig.js';
+import {person,leanOver} from './fig.js';
 import {EX,E0,toward} from './face.js';
 import {head} from './face.js';
 import {tile,wid} from './tile.js';
@@ -51,7 +51,7 @@ export class Battle{
  vo(w){return w==='san'?{tel:1}:{}}
  talk(s,w,d,o={}){
   if(w===this.id&&o.tone)this.feel(o.tone);if(w==='me'&&o.tone)this.meE={n:emoOf(o.tone),t:0,d:d+.3};
-  const c=A.cur[w],id=c&&c.id;if(w==='me'){this.meB={s,w,id,t:0,d:d+.35,vd:d};return}this.bub={s,w,id,t:0,d:d+.45,vd:d,big:o.big}}
+  const c=A.cur[w],id=c&&c.id;if(w==='me'){this.meB={s,w,id,t:0,d:d+.35,vd:d};return}this.bub={s,w,id,t:0,d:d+.45,vd:d,big:o.big};if(w!==this.id&&this.gs&&this.gs.w.includes(w)){this.bub.g=this.gs.w.indexOf(w);this.gs.talk(w,d+.3)}}
  set(st){if(this.st!==st){this.st=st;this.stT=0}}
  say(s,x,y,o={}){this.pop.push({s,x:cl(x,20+(o.z||30)*s.length*.42,380-(o.z||30)*s.length*.42),y,t:0,L:o.L||.95,z:o.z||30,c:o.c||'#ffe14a',r:o.r??rnd(-.1,.1),vy:o.vy??-24,s2:o.s2})}
  part(o){if(this.fx.length<240)this.fx.push({x:200,y:300,vx:0,vy:0,g:0,l:.6,t:0,r:5,c:CREAM,k:'bit',a:rnd(6),va:rnd(-8,8),...o})}
@@ -191,7 +191,7 @@ export class Battle{
  // ---- 畫 ----
  draw(){const g=D.g,L=this.L,H=L.H;g.save();const s=this.sh;g.translate(rnd(-s,s)*.6,rnd(-s,s)*.6);if(this.zoom!==1){g.translate(this.zx,this.zy);g.scale(this.zoom,this.zoom);g.translate(-this.zx,-this.zy)}
   const T=this.scene,C=this.cam,V=this.par;g.save();if(C.z!==1||C.p){g.translate(C.x,C.y);g.scale(C.z,C.z);g.translate(-C.x,-C.y+C.p)}if(T&&T.bg)T.bg(this);else{g.save();g.translate(200-V.x*7,L.TY-V.y*4);g.scale(1.05,1.05);g.translate(-200,-L.TY);bg(this.k==='duo'?'hall':'table',L,{k:this.k},this.px);if(this.gs)this.gs.back();g.restore()}
-  if(this.gs&&!T){g.save();g.translate(-V.x*3.4,-V.y*2);this.gs.draw(this.id);g.restore()}if(this.bub&&this.bub.w==='jie'&&this.id!=='jie'){const q=back(cl(this.bub.t/.25))*cl((this.bub.d-this.bub.t)*5);seedAt(300);person('jie',436-q*78,L.CY+26,this.R*.82,{e:EX({el:.6,er:.6,ba:-.5,mc:-.2,lx:-.7,mo:A.mouth('jie')*.7,ya:-.3}),a:[]})}
+  if(this.gs&&!T){g.save();g.translate(-V.x*3.4,-V.y*2);this.gs.draw(this.id);g.restore()}if(this.bub&&this.bub.w==='jie'&&this.id!=='jie'&&!this.gs.w.includes('jie')){const q=back(cl(this.bub.t/.25))*cl((this.bub.d-this.bub.t)*5);seedAt(300);const jy=L.TY+30;g.save();g.translate(440,jy);g.rotate(mix(.5,-.36,q));person('jie',0,L.CY+26-jy,this.R*.82,{e:EX({el:.6,er:.6,ba:-.5,mc:-.2,lx:-.7,mo:A.mouth('jie')*.7,ya:-.3,ti:.2*q}),a:[]});g.restore()}
   this.drawFoe();if(this.F.tab&&this.gs&&this.gs.tk&&!T){g.save();g.beginPath();g.rect(-20,0,440,L.TY+6);g.clip();this.gs.draw(this.id,1);g.restore()}g.restore();if(this.ft&&!T)this.slant(()=>this.ft.draw(2));if(this.hm>.01)this.hush_(this.hm);if(this.pal)this.drawPal();if(this.act&&this.act.under)this.act.under(g);
   if(this.id==='po')this.drawPhoto();if(this.lieD)this.lieD(this);if(this.mode!=='show'||this.showRow)this.drawBase();this.drawS();if(this.act&&this.act.draw)this.act.draw(g);
   for(const f of this.fly||[]){const[a,b]=f.to(),t=f.t,x=mix(f.x,a,t),y=mix(f.y,b,t)-Math.sin(t*PI)*f.arc;if(f.ball)ball(x,y,17);else tile(f.s,f.k,x,y,mix(48,34,t),{r:f.a*t,sh:0})}
@@ -201,7 +201,7 @@ export class Battle{
  // 全場安靜下來，只剩他
  hush_(k){const g=D.g,L=this.L,x=this.x,y=L.CY+70,q=g.createRadialGradient(x,y,70,x,y+40,430);q.addColorStop(0,'rgba(255,220,150,'+.10*k+')');q.addColorStop(.3,'rgba(20,8,40,'+.10*k+')');q.addColorStop(1,'rgba(12,4,30,'+.80*k+')');g.fillStyle=q;g.fillRect(-20,-20,440,L.H+40)}
  // 被你接住過的人，最後一關會跳出來幫你擋
- drawPal(){const p=this.pal,L=this.L,q=back(cl(p.t/.25))*cl((p.d-p.t)*5);const m=A.mouth(p.id);seedAt(310);const g=D.g;g.save();g.beginPath();g.rect(-20,0,440,L.TY+20);g.clip();vol(1,()=>person(p.id,-62+q*134,L.CY+(p.id==='duo'?96:64),this.R*.86,{e:EX({el:1.05,er:1.05,ba:.45,br:.3,mc:.2,mo:m*.9,ya:.34,lx:.5,ti:-.04+m*.05}),a:[{x:-90,y:300,pose:'none'},{x:132,y:134,ex:158,ey:236,pose:'spread'}]}));g.restore()}
+ drawPal(){const p=this.pal,L=this.L,q=back(cl(p.t/.25))*cl((p.d-p.t)*5);const m=A.mouth(p.id);seedAt(310);const g=D.g;g.save();g.beginPath();g.rect(-20,0,440,L.TY+20);g.clip();g.translate(26,L.TY+60);g.rotate(mix(-.85,.2,q));vol(1,()=>person(p.id,0,L.CY+(p.id==='duo'?96:64)-L.TY-60,this.R*.86,{e:EX({el:1.05,er:1.05,ba:.45,br:.3,mc:.2,mo:m*.9,ya:.34,lx:.5,ti:-.04+m*.05}),a:[{x:-90,y:300,pose:'none'},{x:132,y:134,ex:158,ey:236,pose:'spread'}]}));g.restore()}
  // 桌面跟著視線歪一點：靠自己這頭動得多，遠的那頭幾乎不動
  slant(f){const g=D.g,k=this.par.x*.026;g.save();g.transform(1,0,k,1,-k*this.L.TY,0);f();g.restore()}
  drawFoe(){const L=this.L,F=this.F,k=this.sq||0,g=D.g,T=this.scene,Q=this.P||{};const P={e:{...this.e,ya:cl(this.e.ya+this.gx*.45,-.6,.6),ti:this.e.ti+this.gx*.2,sx:this.e.sx*(1+k*.12),sy:this.e.sy*(1-k*.1)},a:this.arms,sh:this.shd_,mid:Q.mid,mid2:Q.mid2,top:Q.top,lean:(this.lean||0)+this.gx*.3,br:Math.sin(this.t*2.1)*2.4,over:m=>{for(const s of this.stuck){const p=m(s.x,s.y,12),q=s.t/s.l;alpha(q>.8?(1-q)*5:1,()=>tile(s.s,s.k,p[0],p[1]+(q>.8?(q-.8)*160:0),s.z*1.15/(F.R/100),{r:s.r,sh:0}))}this.over_&&this.over_(m)}};
@@ -209,7 +209,7 @@ export class Battle{
   if(this.foeDraw){this.foeDraw(P);top();return}if(F.tab){top();this.drawTab(P);far();if(this.gs)this.gs.front();return}
   const fs=this.fs||1,R=this.R*fs*(Q.big||1),y_=L.CY-(Q.bob||0)+(this.dy||0),x=this.x,lay=(part,o,f)=>lit(this.px,()=>{f&&f();seedAt(100);person(this.id,x,y_,R,{...P,part})},{cx:x,cy:y_+10,hx:200,hy:L.CY+10,r:R*1.5,now:this.rt,tag:this.id+this.st+(this.stT<.12?this.rt:''),...o});
   // 整個人越過桌子湊過來：over_ 是蓋在字卡上面的那一次
-  if(fs>1.04){if(!this.onTop){top();far();if(this.act&&this.act.face)return}lay(0,{key:'q',h:L.H,hold:.031,tag:'near'+this.id,cy:y_-R*.1,hy:L.PY-20,hx:215,r:this.R*2.3});return}
+  if(fs>1.04){if(!this.onTop){top();far();if(this.act&&this.act.face)return}const q_=cl((fs-1)/.95);lit(this.px,()=>{seedAt(100);leanOver(this.id,x,y_,R,q_,{y:L.TY,R:this.R,sy0:L.CY+140*this.R/100,max:L.H-L.BOT-150},P)},{key:'q',h:L.H,hold:.031,now:this.rt,tag:'near'+this.id,cx:x,cy:y_-R*.1,hy:L.PY-20,hx:215,r:this.R*2.3});return}
   const nb=lay('body',{key:'q',h:Math.ceil(L.TY+30),hold:.045});top();
   // 他面前的東西：在手的後面
   const seat=()=>{if(Q.back)at(x,y_,0,R/100,Q.back);if(Q.seat)for(const[n,X,Y,s,...a]of Q.seat)at(x+X*R/100,y_+(Q.bob||0)+Y*R/100+(this.ft?this.ft.it.y:0),0,R/100*(s||1),()=>IT[n](...a))};
